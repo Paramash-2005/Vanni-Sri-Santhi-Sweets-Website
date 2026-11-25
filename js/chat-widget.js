@@ -2,6 +2,7 @@ document.getElementById('chatFabIcon').innerHTML = icon('smile',26);
 function toggleChat(open){
   document.getElementById('chatDrawer').classList.toggle('show',open);
   document.getElementById('chatOverlay').classList.toggle('show',open);
+  document.body.classList.toggle('chat-open',!!open);
   try{ sessionStorage.setItem('vss_chat_interacted','1'); }catch(e){}
 }
 
@@ -12,13 +13,15 @@ setTimeout(()=>{
   let interacted = false;
   try{ interacted = !!sessionStorage.getItem('vss_chat_interacted'); }catch(e){}
   const cartOpen = document.getElementById('drawer').classList.contains('show');
-  if(!interacted && !cartOpen) toggleChat(true);
+  // Phones/tablets: never cover the shop with a full-screen panel the customer did not ask for.
+  const smallScreen = window.matchMedia('(max-width: 920px), (pointer: coarse)').matches;
+  if(!interacted && !cartOpen && !smallScreen) toggleChat(true);
 }, 3000);
 
 /* ---- Knowledge base, reconciled with the shop's real policies/data ---- */
 const knowledgeBase = [
   { tag: "ORDERS · Pack sizes & minimum order", text: "There is no 1 kg minimum order. Every item is sold by weight in three pack sizes: 250g, 500g and 1kg. Customers choose a pack size and a quantity (number of packs) for each item, and the price is calculated from the per-kg rate. For example, 3 packs of 250g is 750g in total. Bulk orders for weddings and festivals go through the Bulk & Festival enquiry form." },
-  { tag: "STORE · Hours & Location", text: "Our shop is in Tirunelveli, Tamil Nadu, open daily from 8:00 AM to 9:30 PM. Established 2004." },
+  { tag: "STORE · Hours & Location", text: "Our shop is at 10/2B, Madurai Bypass Road, Near Chellapandian Statue, Vannarpettai, Tirunelveli-3, Tamil Nadu, open daily from 9:00 AM to 10:30 PM. Established 2004." },
   { tag: "SHIPPING · Domestic", text: "We courier orders across Tamil Nadu and all of India. Delivery timelines vary by location and are shown at checkout; timelines may extend during festival periods due to demand." },
   { tag: "SHIPPING · International", text: "We do not currently offer international shipping directly." },
   { tag: "ORDERS · Bulk & Wedding", text: "We take bulk orders for weddings, festivals (like Diwali) and corporate gifting through our Bulk & Festival enquiry form — tell us the occasion, date, and approximate quantity, and we'll confirm pricing and availability directly." },
@@ -36,7 +39,7 @@ const knowledgeBase = [
   { tag: "PRODUCTS · Ingredients, freshness and allergies", text: "Everything is own-made with traditional recipes and no added preservatives. Halwa is made from wheat starch extract, pure ghee, sugar and roasted cashews; Balcova (Palkova) is made from fresh cow's milk and sugar and contains dairy; Mixture contains sev, boondi, roasted peanuts, curry leaves and spices. Because cashews, peanuts, dairy and wheat are used, people with allergies should ask us before ordering. Also asked as: nuts, allergy, vegetarian, veg, eggless, pure ghee, preservatives, fresh, healthy, diabetic, sugar free. Exact shelf life, nutrition values and sugar-free options are not listed on the website, so staff will confirm them." },
   { tag: "PRODUCTS · Which sweet or snack should I choose", text: "Our signature is Tirunelveli Halwa, slow-cooked in small batches. For a milk sweet choose Balcova; for something savoury and crunchy choose Mixture. Best-selling items are listed first on the shop page, and the full list with per-kg and per-pack prices is in the catalogue. Also asked as: best seller, recommend, popular, famous, special, must try, what should I buy, sweets for guests." },
   { tag: "PRICING · Weight, packs and cost", text: "Prices are per kg and every item is sold in 250g, 500g and 1kg packs, with the pack price worked out from the per-kg rate; choose a quantity of packs for each item. There is no 1 kg minimum. Also asked as: rate, cost, how much for 500g, price per kg, minimum order, small quantity, half kg, quarter kg." },
-  { tag: "CONTACT · Phone, WhatsApp and email", text: "Call or WhatsApp +91 94435 55772 during business hours (daily 8:00 AM to 9:30 PM), or write to care@vannaisrisanthi.com. The phone icon at the top of the page calls the shop directly. The shop is in Tirunelveli, Tamil Nadu. Also asked as: phone number, contact, talk to someone, complaint, address, where are you, visit shop, timings, open on Sunday." },
+  { tag: "CONTACT · Phone, WhatsApp and email", text: "Call or WhatsApp +91 94435 55772 during business hours (daily 9:00 AM to 10:30 PM), or write to care@vannaisrisanthi.com. The phone icon at the top of the page calls the shop directly. The shop is at 10/2B, Madurai Bypass Road, Near Chellapandian Statue, Vannarpettai, Tirunelveli-3, Tamil Nadu. Also asked as: phone number, contact, talk to someone, complaint, address, where are you, visit shop, timings, open on Sunday." },
   { tag: "PRIVACY · My data", text: "We collect only what is needed to deliver your order: name, phone number, delivery address and the items ordered. Order and delivery details are shared only with the courier who ships it, and payment details only with the payment gateway. We do not see or store your full card number or UPI PIN." },
   { tag: "CONTACT · Order Desk", text: "For bulk orders, order status, or any issue, call the shop during business hours or use the Bulk & Festival enquiry form on the website." }
 ];

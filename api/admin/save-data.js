@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 import { put, list } from '@vercel/blob';
 import { blobToken } from '../../lib/blob-token.js';
+import { cleanDelivery } from '../../lib/states.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -22,10 +23,12 @@ export default async function handler(req, res) {
   }
   // Merge with the photos already published, so an admin page that loaded
   // incompletely can never wipe every other photo. New values win per key.
+  let existingDelivery;
   try {
     const { blobs } = await list({ prefix: 'shop-data.json', limit: 1, token: blobToken() });
     if (blobs.length) {
       const existing = await (await fetch(blobs[0].url + '?t=' + Date.now())).json();
+      existingDelivery = existing.delivery;
       for (const [k, v] of Object.entries(existing.photos || {})) {
         if (!(k in photos) && typeof v === 'string' && v.startsWith('https://')) photos[k] = v;
       }
@@ -39,7 +42,9 @@ export default async function handler(req, res) {
     on: a.on === true,
     text: typeof a.text === 'string' ? a.text.slice(0, 200) : '',
   };
-  const clean = { shop: body.shop, sweets: body.sweets, savouries: body.savouries, photos, announcement };
+  // Delivery charges per state (validated). An older admin page that sends none keeps what is saved.
+  const delivery = cleanDelivery(body.delivery !== undefined ? body.delivery : existingDelivery);
+  const clean = { shop: body.shop, sweets: body.sweets, savouries: body.savouries, photos, announcement, delivery };
   const json = JSON.stringify(clean);
   if (json.length > 200 * 1024) return res.status(413).json({ error: 'Data too large' });
   try {

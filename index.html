@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#4A0E1E">
 <title>Vannai Sri Santhi Sweets & Bakery — Order Authentic Tirunelveli Sweets Online</title>
 <meta name="description" content="Order authentic Tirunelveli Halwa, Mixture, Balcova and more from Vannai Sri Santhi Sweets & Bakery — own-made since 2004, no preservatives, shipped across Tamil Nadu and all of India.">
 <meta name="keywords" content="Tirunelveli halwa, Tamil Nadu sweets online, Vannai Sri Santhi, sweet shop Tirunelveli, Indian sweets online, mixture, balcova, mysorepak">
@@ -10,6 +11,14 @@
 <meta property="og:description" content="Own-made sweets and savouries from Tirunelveli, Tamil Nadu, since 2004. Shipped fresh across Tamil Nadu and all of India.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="assets/logo.png">
+<meta property="og:site_name" content="Vannai Sri Santhi Sweets &amp; Bakery">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Vannai Sri Santhi Sweets &amp; Bakery — Authentic Tirunelveli Sweets">
+<meta name="twitter:description" content="Own-made sweets and savouries from Tirunelveli, Tamil Nadu, since 2004.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Bakery","name":"Vannai Sri Santhi Sweets & Bakery","foundingDate":"2004","telephone":"+919443555772","email":"vannaisrisanthisweetsandbakery@gmail.com","servesCuisine":"South Indian sweets and savouries","address":{"@type":"PostalAddress","streetAddress":"10/2B, Madurai Bypass Road, Near Chellapandian Statue, Vannarpettai","addressLocality":"Tirunelveli","postalCode":"627003","addressRegion":"Tamil Nadu","addressCountry":"IN"},"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"09:00","closes":"22:30"}}
+</script>
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -18,8 +27,10 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/chat-widget.css">
 <link rel="stylesheet" href="css/festive.css">
 <link rel="stylesheet" href="css/heritage.css">
+<link rel="stylesheet" href="css/mobile.css">
 <script src="js/seasons.js"></script>
 </head>
 <body>
@@ -44,11 +55,11 @@
       <a href="#contact">Contact</a>
     </nav>
     <div class="header-actions">
-      <button class="icon-btn" title="Call us" id="callBtn" onclick="location.href='tel:+919443555772'"></button>
-      <button class="icon-btn" title="My Account" id="acctBtn" onclick="toggleAcctDrawer(true)">
+      <button class="icon-btn" title="Call us" aria-label="Call us" id="callBtn" onclick="location.href='tel:+919443555772'"></button>
+      <button class="icon-btn" title="My Account" aria-label="My Account" id="acctBtn" onclick="toggleAcctDrawer(true)">
         <span id="acctIconWrap"></span>
       </button>
-      <button class="icon-btn" onclick="toggleDrawer(true)">
+      <button class="icon-btn" aria-label="Open basket" title="Basket" onclick="toggleDrawer(true)">
         <span id="cartIconWrap"></span>
         <span class="cart-count" id="cartCount" style="display:none;">0</span>
       </button>
@@ -190,10 +201,11 @@
       </div>
       <div class="foot-col">
         <h4>Get In Touch</h4>
-        <div id="footAddress">Tirunelveli, Tamil Nadu</div>
-        <div id="footPhone">+91 94435 55772</div>
-        <div id="footHours">Open daily · 8:00 AM – 9:30 PM</div>
-        <div id="footEmail">vannaisrisanthisweetsandbakery@gmail.com</div>
+        <a id="footAddress" href="#" target="_blank" rel="noopener">10/2B, Madurai Bypass Road, Near Chellapandian Statue, Vannarpettai, Tirunelveli-3, Tamil Nadu</a>
+        <a id="footDirections" href="#" target="_blank" rel="noopener" style="color:var(--gold-bright);font-weight:600;">Get Directions on Google Maps</a>
+        <a id="footPhone" href="tel:+919443555772">+91 94435 55772</a>
+        <div id="footHours">Open daily · 9:00 AM – 10:30 PM</div>
+        <a id="footEmail" href="mailto:vannaisrisanthisweetsandbakery@gmail.com">vannaisrisanthisweetsandbakery@gmail.com</a>
         <a href="#" onclick="toggleQueryModal(true);return false;" style="color:var(--gold-bright);font-weight:600;">Send us a Query</a>
       </div>
       <div class="foot-col">
@@ -201,7 +213,7 @@
         <a href="about-us.html">About Us</a><a href="privacy-policy.html">Privacy Policy</a><a href="terms-and-conditions.html">Terms &amp; Conditions</a><a href="refund-policy.html">Refund &amp; Cancellation</a>
       </div>
     </div>
-    <div class="foot-bottom">© 2026 Vannai Sri Santhi Sweets &amp; Bakery. All Rights Reserved. · Prices shown are placeholders.</div>
+    <div class="foot-bottom">© 2026 Vannai Sri Santhi Sweets &amp; Bakery. All Rights Reserved.</div>
   </div>
 </footer>
 
@@ -209,7 +221,7 @@
 <div class="drawer" id="drawer">
   <div class="drawer-head">
     <h3 class="serif">Your Basket</h3>
-    <button class="close-x" onclick="toggleDrawer(false)"></button>
+    <button class="close-x" aria-label="Close basket" onclick="toggleDrawer(false)"></button>
   </div>
   <div class="drawer-body" id="drawerBody"></div>
   <div class="drawer-foot" id="drawerFoot"></div>
@@ -219,7 +231,7 @@
 <div class="drawer" id="acctDrawer">
   <div class="drawer-head">
     <h3 class="serif">My Account</h3>
-    <button class="close-x" onclick="toggleAcctDrawer(false)"></button>
+    <button class="close-x" aria-label="Close account" onclick="toggleAcctDrawer(false)"></button>
   </div>
   <div class="drawer-body" id="acctBody"></div>
   <div class="drawer-foot" id="acctFoot"></div>
@@ -229,7 +241,7 @@
 <div class="drawer" id="queryDrawer">
   <div class="drawer-head">
     <h3 class="serif">Send us a Query</h3>
-    <button class="close-x" onclick="toggleQueryModal(false)"></button>
+    <button class="close-x" aria-label="Close query form" onclick="toggleQueryModal(false)"></button>
   </div>
   <div class="drawer-body" id="queryBody"></div>
   <div class="drawer-foot" id="queryFoot"></div>
@@ -251,7 +263,7 @@
       <h3 class="serif">Ask Vannai Sri Santhi</h3>
       <div class="chat-sub">AI Assistant</div>
     </div>
-    <button class="close-x" onclick="toggleChat(false)"></button>
+    <button class="close-x" aria-label="Close chat" onclick="toggleChat(false)"></button>
   </div>
   <div class="chat-log" id="chatLog">
     <div class="msg bot">
@@ -269,12 +281,11 @@
     <div class="chat-chip" onclick="askChip(this)">Is there any nut or dairy in your sweets?</div>
   </div>
   <div class="chat-composer">
-    <input type="text" id="userInput" placeholder="Ask about our sweets, orders, hours..." onkeydown="if(event.key==='Enter')sendMessage()">
+    <input type="text" id="userInput" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" placeholder="Ask about sweets, orders, hours" onkeydown="if(event.key==='Enter')sendMessage()">
     <button class="btn-add" id="sendBtn" onclick="sendMessage()" style="flex:0 0 auto;padding:0 16px;">Ask</button>
   </div>
 </div>
 
-<link rel="stylesheet" href="css/chat-widget.css">
 
 <script src="js/chat-widget.js" defer></script>
 <script src="js/effects.js" defer></script>

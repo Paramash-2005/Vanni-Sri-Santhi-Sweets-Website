@@ -1,0 +1,308 @@
+/* mobile.css — phone + tablet polish, loaded LAST on every public page so it refines (never replaces) the
+   desktop design. Breakpoints: 1100 (small laptop / tablet landscape), 920 (tablet), 560 (phone), 360 (small phone). */
+
+/* ---------- All screens: anchors never hide under the sticky header; no accidental horizontal scroll ---------- */
+html{scroll-padding-top:84px;}
+section[id],[id].section-head{scroll-margin-top:84px;}
+img,svg,video,canvas{max-width:100%;}
+body{overflow-wrap:break-word;}
+input,select,textarea,button{max-width:100%;}
+
+/* ---------- Small laptops / tablet landscape ---------- */
+@media (min-width:921px) and (max-width:1100px){
+  .wrap{padding-left:22px;padding-right:22px;}
+  .prod-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;}
+  .foot-grid{grid-template-columns:1.3fr 1fr 1fr 1fr;}
+  .foot-grid>:last-child{grid-column:1/-1;}
+  .cat-grid{gap:16px;}
+  .fest-top{grid-template-columns:minmax(0,1fr) 340px;gap:32px;}
+  .hamper-row{gap:22px;}
+  .bulk-banner{padding:38px 32px;}
+}
+
+/* ---------- Tablet portrait ---------- */
+@media (max-width:920px){
+  section{padding:48px 0;}
+  .section-head{margin-bottom:28px;}
+  .section-head h2{font-size:28px;}
+  .hero-photo{height:300px;}
+  .story-photo{height:280px;}
+  .bulk-banner{padding:34px 26px;gap:24px;}
+  .bulk-photo{height:200px;}
+  .mobile-nav{padding-left:20px;padding-right:20px;}
+  .mobile-nav a{padding:15px 0;font-size:15px;}      /* comfortable thumb targets */
+  .prod-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+
+/* ---------- Phones ---------- */
+@media (max-width:560px){
+  .wrap{padding-left:16px;padding-right:16px;}
+  section{padding:38px 0;}
+  .section-head{margin-bottom:22px;}
+  .section-head h2{font-size:25px;}
+  .section-head .ta{font-size:13px;}
+
+  /* compact sticky header so the page keeps its room */
+  .header-row{padding-top:6px;padding-bottom:6px;}
+  .logo-img{height:50px;width:50px;}
+  .icon-btn{width:44px;height:44px;}
+  .burger{min-width:44px;min-height:44px;}
+  .marquee-track span{font-size:11.5px;padding:0 16px;gap:16px;}
+  .announce-bar{font-size:12.5px;padding:8px 12px;}
+
+  /* hero */
+  .hero-inner{gap:26px;padding:30px 16px 34px;}
+  .hero p{font-size:14px;}
+  .hero-ctas{gap:10px;}
+  .hero-ctas .btn{flex:1 1 100%;}                    /* full-width, easy to tap */
+  .hero-photo{height:240px;}
+  .hero .ta{font-size:15px;}
+  .fest-badge{font-size:11.5px;padding:6px 12px;}
+
+  /* categories + trust */
+  .cat-grid,.trust-grid{gap:12px;}
+  .cat-thumb{height:112px;}
+  .cat-card .label{padding:11px 12px;}
+  .cat-card .label .en{font-size:16px;}
+  .cat-card .label .ta{font-size:12px;}
+  .trust-item{padding:6px 2px;}
+  .trust-item .sub{font-size:12px;}
+
+  /* products */
+  .tabs{gap:8px;margin-bottom:22px;}
+  .tab-btn{min-height:42px;padding:9px 18px;font-size:13.5px;}
+  .prod-thumb{height:132px;}
+  .prod-en{font-size:17px;}
+  .prod-ta{font-size:12px;}
+  .prod-price{font-size:17px;}
+  .prod-price .unit{font-size:11.5px;}
+  .weight-pills{gap:5px;}
+  .weight-pill{min-height:38px;font-size:12.5px;padding:6px 2px;}
+  .btn-add{min-height:44px;font-size:13.5px;}
+  .qty-stepper button{min-height:42px;}
+  .tag-best,.tag-sold{font-size:10px;top:8px;left:8px;}
+
+  /* banners + story */
+  .bulk-banner{padding:28px 18px;border-radius:18px;}
+  .bulk-banner h2,.story h2{font-size:25px;}
+  .bulk-banner p,.story p{font-size:14px;}
+  .bulk-photo{height:170px;}
+  .story-photo{height:240px;}
+
+  /* festival band */
+  .festive{padding:48px 0 52px;}
+  .fest-copy h2{font-size:26px;}
+  .fest-copy p{font-size:14px;}
+  .countdown{padding:16px 12px 18px;}
+  .cd-row{gap:6px;}
+  .cd-box{padding:10px 2px;}
+  .cd-box b{font-size:26px;}
+  .cd-box span{font-size:9.5px;letter-spacing:.4px;}
+  .hamper{padding:32px 20px 28px;}
+  .hamper:nth-child(1){border-radius:120px 120px 14px 14px;}
+  .hamper:nth-child(3){border-radius:40px 10px 40px 10px;}
+  .hamper h3{font-size:22px;}
+  .hamper-emblem{width:88px;height:88px;}
+  .hamper .btn{width:100%;}
+
+  /* footer */
+  footer{padding-top:44px;}
+  .foot-grid{gap:22px 16px;}
+  .foot-col a,.foot-col div{font-size:13px;margin-bottom:11px;}
+  .foot-col a{min-height:24px;}
+  .foot-social a{width:42px;height:42px;}            /* social icons were 32px — too small to tap */
+  .foot-social svg{width:18px;height:18px;}
+  .foot-bottom{font-size:12px;padding:16px 8px;}
+
+  /* cart + chat drawers: header/footer stay put, body scrolls, home-bar safe area respected */
+  .drawer-head{padding:14px 16px;}
+  .drawer-body{padding:12px 16px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+  .drawer-foot{padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));}
+  .close-x{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;}
+  .remove-line{width:40px;height:40px;}
+  .chat-log{padding:12px 14px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+  .chat-bubble{font-size:14px;}
+  .chat-chip{font-size:12.5px;padding:9px 14px;}
+  .chat-composer{padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));}
+  .chat-composer input{min-height:44px;}
+  .toast{left:16px;right:16px;transform:none;bottom:calc(84px + env(safe-area-inset-bottom,0px));text-align:center;}
+
+  /* About / policy pages */
+  .wrap{max-width:100%;}
+  header .wrap{flex-wrap:wrap;gap:10px;}
+  .brand{font-size:17px;}
+  .back{padding:9px 14px;}
+  main{padding:34px 0 56px;}
+  h1{font-size:27px;line-height:1.2;}
+  h2{font-size:19px;}
+  p,li{font-size:14.5px;}
+  .medallion{width:76px;height:76px;}
+  .medallion .inner{width:60px;height:60px;}
+}
+
+/* ---------- Small phones (320–360px) ---------- */
+@media (max-width:360px){
+  .prod-grid{grid-template-columns:minmax(0,1fr);}
+  .prod-thumb{height:170px;}
+  .cat-thumb{height:96px;}
+  .hero h1{font-size:25px;}
+  .cd-box b{font-size:22px;}
+  .logo-img{height:44px;width:44px;}
+}
+
+/* ---------- Phones held sideways: keep the sticky header slim ---------- */
+@media (max-height:480px) and (orientation:landscape){
+  header{position:static;}
+  .drawer-head{padding:8px 16px;}
+  .hero-inner{padding-top:40px;padding-bottom:24px;}
+}
+
+/* ---------- Touch screens: no hover-only behaviour, no sticky "hover" after a tap ---------- */
+@media (hover:none){
+  .cat-card:hover,.prod-card:hover,.hamper:hover,.btn-gold:hover,.btn-ghost:hover{transform:none;}
+  .cat-card:hover:before,.prod-card:hover:before{left:-150%;}
+  .btn:active,.tab-btn:active,.weight-pill:active,.cat-card:active{transform:scale(.98);}
+  a,button,.cat-card,.weight-pill{touch-action:manipulation;} /* removes the 300ms tap delay */
+}
+
+/* ---------- Lighter on battery/data for phones ---------- */
+@media (max-width:920px) and (prefers-reduced-data:reduce){
+  .hero:before,.festive:before{display:none;}
+}
+
+
+/* ================= Round 2: fixes found by rendering at a real 390px phone width ================= */
+
+/* Closed drawers must never leak their shadow onto the page edge, or be tabbable while hidden */
+.drawer,.chat-drawer{transition:right .25s ease,visibility 0s linear .25s;}
+.drawer.show,.chat-drawer.show{transition:right .25s ease,visibility 0s;}
+.drawer:not(.show),.chat-drawer:not(.show){visibility:hidden;box-shadow:none;}
+
+/* Footer: clean, readable stacking on tablets and phones */
+@media (max-width:920px){
+  .foot-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 20px;}
+  .foot-grid>:nth-child(1),.foot-grid>:nth-child(4),.foot-grid>:nth-child(5){grid-column:1/-1;}
+  .foot-col div,.foot-col a{overflow-wrap:break-word;word-break:normal;hyphens:manual;}
+  .foot-col [href^="mailto"]{overflow-wrap:anywhere;}
+}
+
+@media (max-width:560px){
+  /* Hero heading: bigger and bolder so the first screen feels like a brand, not a form */
+  .hero h1{font-size:34px;line-height:1.12;letter-spacing:.2px;}
+  .hero .eyebrow{letter-spacing:1.5px;}
+
+  /* Sweets / Savouries: one tidy segmented control, side by side */
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:100%;}
+  .tab-btn{padding:11px 6px;font-size:13px;text-align:center;white-space:nowrap;}
+
+  /* Cards: drop the inner decorative frame line that cuts through content on small cards */
+  .cat-card,.prod-card{outline:none;}
+  .prod-body{padding:12px 12px 14px;}
+  .prod-card{border-radius:14px;}
+
+  /* Footer details */
+  .foot-brand .brand-en{font-size:21px;}
+  .foot-col h4{margin-bottom:12px;}
+  .foot-bottom{padding:18px 12px calc(18px + 56px);}  /* clear space so the chat button never covers the copyright */
+}
+
+/* ---- Form fields: labelled, readable, and no iPhone zoom-on-focus ---- */
+.fld{display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin:2px 0 -4px;letter-spacing:.2px;}
+input,select,textarea{font-family:inherit;color:var(--ink);}
+@media (hover:none),(max-width:560px){
+  .drawer input,.drawer select,.drawer textarea,.chat-composer input{font-size:16px!important;min-height:46px;border-radius:10px!important;}
+  .drawer textarea{min-height:92px;resize:none;}
+}
+
+/* About / policy pages: breathing room under the header, between title and text */
+main.wrap{padding-top:30px;padding-bottom:56px;}
+main h1{margin-bottom:14px;}
+@media (min-width:561px){main.wrap{padding-top:48px;}}
+
+/* ================= Round 3: proportional photos + compact chat on phones ================= */
+@media (max-width:560px){
+  /* Photo frames keep their proportions on every phone width (no fixed pixel heights that crop oddly) */
+  .prod-thumb{height:auto;aspect-ratio:4/3;}
+  .cat-thumb{height:auto;aspect-ratio:16/10;}
+  .hero-photo{height:auto;aspect-ratio:4/3;}
+  .bulk-photo{height:auto;aspect-ratio:16/9;}
+  .story-photo{height:auto;aspect-ratio:4/3;}
+  .photo-slot img{object-position:center;}
+
+  /* ---- Chat assistant: compact bottom sheet instead of a full-screen panel ---- */
+  .chat-drawer{top:auto;left:0;right:0;bottom:0;width:100%;max-width:100%;
+    height:auto;max-height:70vh;max-height:70dvh;min-height:0;
+    border-left:0;border-top:2px solid var(--gold);border-radius:20px 20px 0 0;
+    box-shadow:0 -10px 34px rgba(0,0,0,.35);
+    transform:translateY(105%);transition:transform .28s ease,visibility 0s linear .28s;}
+  .chat-drawer.show{right:0;transform:none;transition:transform .28s ease,visibility 0s;}
+  .chat-drawer:not(.show){visibility:hidden;box-shadow:none;}
+  .chat-drawer:before{content:'';position:absolute;top:7px;left:50%;width:42px;height:4px;margin-left:-21px;border-radius:4px;background:rgba(74,14,30,.22);}
+  .chat-drawer .drawer-head{padding:18px 16px 10px;}
+  .chat-drawer .drawer-head h3{font-size:17px;}
+  .chat-sub{font-size:11.5px;}
+  .chat-log{padding:10px 14px;gap:10px;min-height:110px;}
+  .msg{max-width:92%;}
+  .chat-bubble{font-size:13.5px;padding:9px 12px;line-height:1.5;}
+  /* question chips: ONE swipeable row, not seven stacked lines that eat the screen */
+  .chat-suggestions{flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:2px 14px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+  .chat-suggestions::-webkit-scrollbar{display:none;}
+  .chat-chip{flex:0 0 auto;white-space:nowrap;font-size:12.5px;padding:8px 13px;}
+  .chat-composer{padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));gap:8px;background:var(--ivory);}
+  .chat-composer input{min-height:44px;}
+  .chat-composer .btn-add{width:auto;flex:0 0 auto;min-height:44px;min-width:68px;padding:0 18px;}
+  .chat-composer input{flex:1 1 auto;min-width:0;}
+  #chatOverlay.show{background:rgba(30,8,14,.45);}
+  body.chat-open{overflow:hidden;}
+  body.chat-open .chat-fab{display:none;}   /* the button would sit on top of the sheet */
+  .chat-fab{width:52px;height:52px;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:14px;}
+  .chat-fab svg{width:24px;height:24px;}
+}
+@media (max-width:360px){
+  .prod-thumb{aspect-ratio:16/10;}
+}
+
+/* ================= Round 4: compact cards, chips that stay inside their holder, tabs that fit ================= */
+@media (max-width:560px){
+  /* Category tiles: shorter photo, tighter label */
+  .cat-thumb{aspect-ratio:2/1;}
+  .cat-card .label{padding:9px 11px 10px;}
+  .cat-card .label .en{font-size:15px;line-height:1.2;}
+  .cat-card .label .ta{font-size:11.5px;margin-top:1px;}
+  .cat-card .label .count{margin-top:4px;font-size:10.5px;}
+  .cat-grid{gap:10px;}
+
+  /* Best-seller cards: shorter photo, tighter body so cards are no longer tall and narrow */
+  .prod-grid{gap:10px;}
+  .prod-thumb{aspect-ratio:3/2;}
+  .prod-body{padding:10px 10px 12px;}
+  .prod-en{font-size:15.5px;line-height:1.2;}
+  .prod-ta{font-size:11.5px;}
+  .prod-price{font-size:15px;}
+  .prod-price .unit{font-size:10.5px;}
+  .weight-pills{gap:4px;}
+  .weight-pill{min-height:34px;font-size:12px;border-radius:8px;}
+  .qty-stepper button{min-height:36px;}
+  .btn-add{min-height:40px;font-size:13px;}
+
+  /* Sweets / Savouries switch: label fits its button */
+  .tab-btn{font-size:12px;padding:10px 4px;line-height:1.25;white-space:normal;min-height:46px;}
+
+  /* Chat question chips: each chip wraps its text INSIDE the pill, never runs past the edge */
+  .chat-suggestions{scroll-snap-type:x proximity;align-items:stretch;}
+  .chat-chip{white-space:normal;max-width:70vw;min-width:140px;line-height:1.3;border-radius:14px;
+    padding:8px 12px;font-size:12.5px;text-align:left;scroll-snap-align:start;display:flex;align-items:center;}
+  .chat-composer input::placeholder{font-size:14px;}
+}
+@media (min-width:340px) and (max-width:360px){
+  .prod-grid{grid-template-columns:repeat(2,minmax(0,1fr));}  /* compact cards fit 2 per row down to 340px */
+  .prod-thumb{height:auto;aspect-ratio:3/2;}
+  .prod-en{font-size:14.5px;}
+}
+@media (max-width:339px){.prod-thumb{aspect-ratio:16/10;}}
+
+/* Chips: fully visible pills that wrap inside the sheet width (no sideways clipping); short scrollable block */
+@media (max-width:560px){
+  .chat-suggestions{flex-wrap:wrap;overflow-x:hidden;overflow-y:auto;max-height:126px;padding:2px 14px 10px;gap:7px;scroll-snap-type:none;overscroll-behavior:contain;}
+  .chat-chip{flex:0 1 auto;max-width:100%;min-width:0;white-space:normal;display:block;padding:7px 12px;font-size:12px;line-height:1.3;border-radius:16px;}
+}

@@ -1,17 +1,15 @@
 // api/verify-payment.js
 // -----------------------------------------------------------------------
-// Deploy this file at /api/verify-payment.js in a Vercel project. After a
-// customer pays, Razorpay's checkout widget hands the browser a signature.
-// That signature must be checked here, on the SERVER, using the secret
-// key — never trust a browser-only "payment successful" callback, since
-// anyone could fake that message without this check.
+// After a customer pays, Razorpay's checkout widget hands the browser a signature.
+// That signature must be checked here, on the SERVER, using the secret key —
+// never trust a browser-only "payment successful" callback.
 //
-// Uses the same RAZORPAY_KEY_SECRET environment variable set up for
-// api/create-order.js — no extra setup needed.
+// Uses the same RAZORPAY_KEY_SECRET environment variable as api/create-order.js.
+// The WhatsApp confirmation + invoice steps live in lib/fulfil.js (also used by the webhook).
 // -----------------------------------------------------------------------
 
 import crypto from 'crypto';
-import { whatsappConfigured, sendOrderWhatsapp } from '../lib/whatsapp.js';
+import { fulfilPaidOrder } from '../lib/fulfil.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -37,29 +35,7 @@ export default async function handler(req, res) {
   const verified = a.length === b.length && crypto.timingSafeEqual(a, b);
   if (!verified) return res.status(200).json({ verified: false });
 
-  // Payment is genuine -> send the confirmation once, using the details stored at order creation.
-  let whatsapp = 'off';
-  const keyId = process.env.RAZORPAY_KEY_ID;
-  if (whatsappConfigured() && keyId) {
-    try {
-      const auth = 'Basic ' + Buffer.from(`${keyId}:${keySecret}`).toString('base64');
-      const url = `https://api.razorpay.com/v1/orders/${encodeURIComponent(razorpay_order_id)}`;
-      const o = await (await fetch(url, { headers: { Authorization: auth } })).json();
-      const n = o.notes || {};
-      if (n.wa_sent) {
-        whatsapp = 'sent';
-      } else if (n.cust_phone) {
-        const r = await sendOrderWhatsapp({ phone: n.cust_phone, name: n.cust_name, orderId: o.receipt, items: n.items, total: Math.round((o.amount || 0) / 100) });
-        whatsapp = r.sent ? 'sent' : 'failed';
-        if (r.sent) {
-          // idempotency: a replayed request can't message the customer twice
-          await fetch(url, {
-            method: 'PATCH', headers: { Authorization: auth, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ notes: { ...n, wa_sent: '1' } })
-          }).catch(() => {});
-        }
-      } else { whatsapp = 'failed'; }
-    } catch (e) { console.error('order whatsapp error:', e); whatsapp = 'failed'; }
-  }
-  return res.status(200).json({ verified: true, whatsapp });
+  // Payment is genuine -> confirmation + invoice, once each (flags on the Razorpay order).
+  const { whatsapp, invoice } = await fulfilPaidOrder({ host: req.headers.host, razorpayOrderId: razorpay_order_id });
+  return res.status(200).json({ verified: true, whatsapp, invoice });
 }

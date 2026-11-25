@@ -19,9 +19,10 @@
 // 4. Redeploy. The "Pay via UPI" button in the cart will then work.
 // -----------------------------------------------------------------------
 
-import { list } from '@vercel/blob';
+import { list, put } from '@vercel/blob';
 import { blobToken } from '../lib/blob-token.js';
 import { normalizePhone } from '../lib/whatsapp.js';
+import { cleanDelivery, chargeFor } from '../lib/states.js';
 
 const ALLOWED_WEIGHTS = [250, 500, 1000];
 const MAX_LINES = 50;
@@ -52,10 +53,10 @@ async function loadPrices() {
   const prices = { ...DEFAULT_PRICES };
   const soldOutIds = new Set(); // ids the admin marked "Sold out"
   const token = blobToken();
-  if (!token) return { prices, soldOutIds };
+  if (!token) return { prices, soldOutIds, delivery: cleanDelivery(null) };
   try {
     const { blobs } = await list({ prefix: 'shop-data.json', limit: 1, token });
-    if (!blobs.length) return { prices, soldOutIds };
+    if (!blobs.length) return { prices, soldOutIds, delivery: cleanDelivery(null) };
     const data = await (await fetch(blobs[0].url + '?t=' + Date.now())).json();
     // Mirror the client: a non-empty saved list replaces that category's
     // defaults entirely; an absent/empty one keeps the defaults.
@@ -67,20 +68,20 @@ async function loadPrices() {
         for (const id of DEFAULT_CATEGORY[key]) result[id] = DEFAULT_PRICES[id];
       }
     }
-    return { prices: result, soldOutIds };
+    return { prices: result, soldOutIds, delivery: cleanDelivery(data.delivery) };
   } catch (err) {
     console.error('create-order price load error:', err);
   }
-  return { prices, soldOutIds };
+  return { prices, soldOutIds, delivery: cleanDelivery(null) };
 }
 
 async function priceCart(items) {
   if (!Array.isArray(items) || items.length === 0 || items.length > MAX_LINES) {
     throw Object.assign(new Error('Your basket is empty or invalid.'), { status: 400 });
   }
-  const { prices, soldOutIds } = await loadPrices();
+  const { prices, soldOutIds, delivery } = await loadPrices();
   let total = 0;
-  const lines = [];
+  const lines = [], detail = [];
   for (const line of items) {
     const perKg = prices[line && line.id];
     const weightG = Number(line && line.weightG);
@@ -99,9 +100,11 @@ async function priceCart(items) {
     }
     // Same rounding as packPrice() in js/site.js
     total += Math.round(perKg * weightG / 1000) * packs;
+    const size = weightG >= 1000 ? '1kg' : weightG + 'g';
+    detail.push({ name: DEFAULT_NAMES[line.id] || line.id, size, packs, unit: Math.round(perKg * weightG / 1000) });
     lines.push(`${packs} x ${DEFAULT_NAMES[line.id] || line.id} ${weightG >= 1000 ? '1kg' : weightG + 'g'}`);
   }
-  return { total, summary: lines.join(', ') };
+  return { total, summary: lines.join(', '), detail, delivery };
 }
 
 export default async function handler(req, res) {
@@ -119,12 +122,17 @@ export default async function handler(req, res) {
 
   // The total is computed HERE from server-side prices. The browser's own
   // total is never trusted, so a tampered request can't underpay.
-  let amountInRupees, summary;
+  let amountInRupees, summary, detail, deliveryConfig;
   try {
-    ({ total: amountInRupees, summary } = await priceCart(items));
+    ({ total: amountInRupees, summary, detail, delivery: deliveryConfig } = await priceCart(items));
   } catch (e) {
     return res.status(e.status || 400).json({ error: e.message || 'Invalid order' });
   }
+  // Delivery / courier charge by state, from the admin-saved rates (never from the browser).
+  const custState = String((customer && customer.state) || '');
+  const deliveryCharge = chargeFor(custState, deliveryConfig);
+  if (deliveryCharge === null) return res.status(400).json({ error: 'Please choose your state for delivery.' });
+  amountInRupees += deliveryCharge;
   const amountInPaise = Math.round(amountInRupees * 100);
 
   try {
@@ -144,6 +152,10 @@ export default async function handler(req, res) {
         notes: {
           cust_name: String((customer && customer.name) || '').slice(0, 60),
           cust_phone: normalizePhone(customer && customer.phone) || '',
+          cust_email: String((customer && customer.email) || '').replace(/[\r\n]+/g, ' ').slice(0, 100),
+          cust_state: custState,
+          delivery: String(deliveryCharge),
+          cust_addr: String((customer && customer.address) || '').replace(/[\r\n]+/g, ', ').slice(0, 250),
           items: summary.length > 250 ? summary.slice(0, 247) + '...' : summary
         }
       })
@@ -156,10 +168,17 @@ export default async function handler(req, res) {
     }
 
     const order = await rzpRes.json();
+    // Server-priced line items + address for the invoice PDF (best effort; invoice falls back to the summary).
+    const token = blobToken();
+    if (token) {
+      await put(`order-drafts/${order.id}.json`, JSON.stringify({ items: detail }), // product lines only — NO personal data in this public file (address lives in the private Razorpay notes)
+        { access: 'public', contentType: 'application/json', addRandomSuffix: false, token }).catch((e) => console.error('draft save error:', e));
+    }
     return res.status(200).json({
       orderId: order.id,
       amount: order.amount,
       currency: order.currency,
+      delivery: deliveryCharge,
       keyId
     });
   } catch (err) {

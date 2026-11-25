@@ -30,87 +30,15 @@ const PHOTO_SLOTS = [
 ];
 
 let data = {
-  shop:{city:'Tirunelveli, Tamil Nadu', phone:'+91 94435 55772', hours:'Open daily · 8:00 AM – 9:30 PM', since:'2004', upi:'balasweetparamash-1@okaxis', nameEn:'Vannai Sri Santhi Sweets & Bakery', whatsapp:'+91 94435 55772', instagram:'https://www.instagram.com/vannai_sri_santhi_sweets'},
+  shop:{city:'10/2B, Madurai Bypass Road, Near Chellapandian Statue, Vannarpettai, Tirunelveli-3, Tamil Nadu', phone:'+91 94435 55772', hours:'Open daily · 9:00 AM – 10:30 PM', since:'2004', upi:'balasweetparamash-1@okaxis', nameEn:'Vannai Sri Santhi Sweets & Bakery', whatsapp:'+91 94435 55772', instagram:'https://www.instagram.com/vannai_sri_santhi_sweets'},
   sweets: JSON.parse(JSON.stringify(DEFAULT_SWEETS)),
   savouries: JSON.parse(JSON.stringify(DEFAULT_SAVOURIES)),
   photos:{},
-  announcement:{on:false, text:''}
+  announcement:{on:false, text:''},
+  delivery:{defaultCharge:0, states:{}}
 };
+const INDIA_STATES = ["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Andaman and Nicobar Islands","Chandigarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Jammu and Kashmir","Ladakh","Lakshadweep","Puducherry"];
 let tab='sweets';
-const ORDERS_KEY = 'vss_orders';
-function loadOrders(){ try{ return JSON.parse(localStorage.getItem(ORDERS_KEY)) || []; }catch(e){ return []; } }
-function saveOrders(orders){ try{ localStorage.setItem(ORDERS_KEY, JSON.stringify(orders)); }catch(e){} }
-function renderOrders(){
-  const orders = loadOrders();
-  const list = document.getElementById('ordersList');
-  if(orders.length===0){ list.innerHTML = '<div class="empty-note">No orders yet — they will appear here once customers check out on your site.</div>'; return; }
-  list.innerHTML = orders.map((o,idx)=>`
-    <div class="order-card">
-      <div class="order-top">
-        <span class="order-id">#${o.id}</span>
-        <span class="order-status ${o.status}">${o.status.replace('_',' ')}</span>
-      </div>
-      <div class="order-meta">${o.date} · ${o.customer.name} · ${o.customer.phone}</div>
-      <div class="order-meta">${o.customer.address}</div>
-      <div class="order-items">${o.items.map(it=>`${it.name} (${it.weightG<1000?it.weightG+'g':'1kg'}) × ${it.packs}`).join(', ')} — <b>₹${o.total}</b></div>
-      ${o.status==='pending_verification' ? `
-        <div class="order-actions">
-          <button class="mark-paid" onclick="setOrderStatus(${idx},'paid')">Mark as Paid</button>
-          <button class="mark-cancel" onclick="setOrderStatus(${idx},'cancelled')">Cancel</button>
-        </div>` : ''}
-      ${o.status==='paid' ? `
-        <div class="order-actions">
-          <button class="print-order" onclick="printOrderBill(${idx})">Print Bill</button>
-        </div>` : ''}
-    </div>`).join('');
-}
-function printOrderBill(idx){
-  const orders = loadOrders();
-  const o = orders[idx];
-  if(!o) return;
-  const rows = o.items.map(it=>{
-    const weightLabel = it.weightG<1000 ? it.weightG+'g' : '1kg';
-    const unitPrice = Math.round(it.price*it.weightG/1000);
-    return `
-    <tr>
-      <td style="padding:5px 0;">${it.name} (${weightLabel})</td>
-      <td style="padding:5px 0;text-align:center;">${it.packs}</td>
-      <td style="padding:5px 0;text-align:right;">₹${unitPrice}</td>
-      <td style="padding:5px 0;text-align:right;">₹${unitPrice*it.packs}</td>
-    </tr>`;
-  }).join('');
-  document.getElementById('billPrintArea').innerHTML = `
-    <div style="text-align:center;border-bottom:1px dashed #ccc;padding-bottom:10px;margin-bottom:10px;">
-      <div style="font-family:'Cormorant Garamond',serif;font-weight:700;font-size:19px;color:var(--maroon);">${data.shop.nameEn}</div>
-      <div style="font-size:11px;color:#7A5A3A;margin-top:3px;">${data.shop.city} · ${data.shop.phone}</div>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#7A5A3A;margin-bottom:10px;">
-      <span>Bill / Order #${o.id}</span>
-      <span style="background:rgba(74,14,30,0.12);color:var(--maroon);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:.4px;padding:3px 9px;border-radius:999px;">Paid</span>
-    </div>
-    <div style="font-size:11px;color:#7A5A3A;margin-bottom:10px;">${o.date}</div>
-    <table style="width:100%;border-collapse:collapse;font-size:13px;">
-      <thead><tr style="border-bottom:1.5px solid #ccc;color:#7A5A3A;font-size:11px;text-transform:uppercase;letter-spacing:.5px;">
-        <th style="text-align:left;padding-bottom:6px;">Item</th>
-        <th style="padding-bottom:6px;">Qty</th>
-        <th style="text-align:right;padding-bottom:6px;">Rate</th>
-        <th style="text-align:right;padding-bottom:6px;">Amount</th>
-      </tr></thead>
-      <tbody>${rows}</tbody>
-    </table>
-    <div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px;border-top:1.5px dashed #ccc;margin-top:10px;padding-top:10px;color:var(--maroon);"><span>Total Paid</span><span>₹${o.total}</span></div>
-    <div style="font-size:11px;color:#7A5A3A;margin-top:12px;border-top:1px dashed #ccc;padding-top:10px;">
-      Billed to: ${o.customer.name} · ${o.customer.phone}<br>${o.customer.address}
-    </div>`;
-  window.print();
-}
-function setOrderStatus(idx, status){
-  const orders = loadOrders();
-  if(orders[idx]){ orders[idx].status = status; saveOrders(orders); }
-  renderOrders();
-  showToast(status==='paid' ? 'Order marked as paid' : 'Order cancelled');
-}
-
 function loadData(){
   let raw;
   try{ raw = localStorage.getItem(STORAGE_KEY); }catch(e){ raw=null; }
@@ -155,6 +83,11 @@ async function saveAll(){
   data.shop.upi = document.getElementById('fUpi').value || data.shop.upi;
   data.shop.whatsapp = document.getElementById('fWhatsapp').value || data.shop.whatsapp;
   data.shop.instagram = document.getElementById('fInstagram').value || data.shop.instagram;
+  {
+    const del = {defaultCharge: Math.max(0, Math.round(Number(document.getElementById('fDeliveryDefault').value)||0)), states:{}};
+    document.querySelectorAll('#deliveryGrid input[data-state]').forEach(i=>{ if(i.value.trim()!=='' && Number.isFinite(Number(i.value))) del.states[i.dataset.state] = Math.max(0, Math.round(Number(i.value))); });
+    data.delivery = del;
+  }
   data.announcement = {on: document.getElementById('fAnnounceOn').checked, text: document.getElementById('fAnnounceText').value.trim().slice(0,200)};
   let serverOk = true, serverErr = '';
   try{ await saveToServer(); }catch(e){ serverOk = false; serverErr = e.message; }
@@ -182,12 +115,15 @@ function fillShopForm(){
   const an = data.announcement || {};
   document.getElementById('fAnnounceText').value = an.text || '';
   document.getElementById('fAnnounceOn').checked = !!an.on;
+  const dl = data.delivery || {defaultCharge:0, states:{}};
+  document.getElementById('fDeliveryDefault').value = dl.defaultCharge || 0;
+  document.getElementById('deliveryGrid').innerHTML = INDIA_STATES.map(s=>`<label><span>${s}</span><input type="number" min="0" max="10000" step="1" data-state="${s}" placeholder="default" value="${dl.states && dl.states[s]!==undefined ? dl.states[s] : ''}"></label>`).join('');
 }
 function renderPhotoGrid(){
   document.getElementById('photoGrid').innerHTML = PHOTO_SLOTS.map(p=>`
     <div class="photo-item">
       <label class="thumb-upload">
-        ${data.photos[p.key]?`<img src="${data.photos[p.key]}">`:'📷'}
+        ${data.photos[p.key]?`<img src="${escH(data.photos[p.key])}" alt="">`:'📷'}
         <input type="file" accept="image/*" onchange="handlePhoto(event,'${p.key}')">
       </label>
       <div class="lbl">${p.label}${data.photos[p.key]?` · <button type="button" class="edit-mini" onclick="editExisting('${p.key}')">Edit</button>`:''}</div>
@@ -272,7 +208,7 @@ async function uploadPhoto(file,key){
 function setTab(t){ tab=t; document.getElementById('tabSweets').classList.toggle('active',t==='sweets'); document.getElementById('tabSavouries').classList.toggle('active',t==='savouries'); renderItems(); }
 function currentList(){ return tab==='sweets'?data.sweets:data.savouries; }
 function itemThumb(id){
-  if(data.photos[id]) return `<img src="${data.photos[id]}">`;
+  if(data.photos[id]) return `<img src="${escH(data.photos[id])}" alt="">`;
   return '📷';
 }
 function renderItems(){
@@ -286,8 +222,8 @@ function renderItems(){
         </label>
         ${data.photos[it.id]?`<button type="button" class="edit-mini" onclick="editExisting('${it.id}')">Edit</button>`:''}
       </div>
-      <input type="text" value="${it.en}" placeholder="Name (English)" oninput="updateItem(${idx},'en',this.value)">
-      <input type="text" value="${it.ta}" placeholder="Name (Tamil)" oninput="updateItem(${idx},'ta',this.value)">
+      <input type="text" value="${escH(it.en)}" placeholder="Name (English)" oninput="updateItem(${idx},'en',this.value)">
+      <input type="text" value="${escH(it.ta)}" placeholder="Name (Tamil)" oninput="updateItem(${idx},'ta',this.value)">
       <input type="number" value="${it.price}" placeholder="₹/kg" oninput="updateItem(${idx},'price',this.value)">
       <label class="best-toggle"><input type="checkbox" ${it.best?'checked':''} onchange="updateItem(${idx},'best',this.checked)"> Best</label>
       <label class="soldout-toggle"><input type="checkbox" ${it.soldOut?'checked':''} onchange="updateItem(${idx},'soldOut',this.checked)"> Sold out</label>
@@ -502,7 +438,6 @@ loadData();
 fillShopForm();
 renderPhotoGrid();
 renderItems();
-renderOrders();
 updateStorageMeter();
 // Prefer the cloud copy (what customers see) over this browser's copy
 fetch('/api/shop-data?fresh=1',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
@@ -511,3 +446,214 @@ fetch('/api/shop-data?fresh=1',{cache:'no-store'}).then(r=>r.ok?r.json():null).t
   Object.assign(data.photos, sessionPhotos);
   fillShopForm(); renderPhotoGrid(); renderItems(); updateStorageMeter();
 }).catch(()=>{});
+
+/* ---- Orders + customers (server-side, admin only) ---- */
+let paidData = {orders:[], customers:[], stats:{}};
+const TRASH_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
+const SEEN_KEY = 'vss_admin_last_seen';
+function escH(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function fmtPhone(p){ let d=String(p||'').replace(/\D/g,''); if(d.length===11&&d[0]==='0') d=d.slice(1); if(d.length===10) d='91'+d; return d.length===12&&d.startsWith('91') ? '+91 '+d.slice(2,7)+' '+d.slice(7) : (d ? '+'+d : ''); }
+function inr(n){ return '₹' + Number(n||0).toLocaleString('en-IN'); }
+function istDay(d){ return new Date(d).toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}); } // YYYY-MM-DD in shop time
+function fmtDate(d){ return new Date(d).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
+function lastSeen(){ try{ return localStorage.getItem(SEEN_KEY) || ''; }catch(e){ return ''; } }
+function markSeen(){ const o = (paidData.orders||[])[0]; if(!o) return; try{ localStorage.setItem(SEEN_KEY, o.date); }catch(e){} }
+
+/* ---- New-order alerts: sound + browser notification + on-page banner, checked every 60s while this page is open ---- */
+let knownOrderIds = null, titleTimer = null;
+const BASE_TITLE = document.title;
+function beep(){
+  try{
+    const C = window.AudioContext || window.webkitAudioContext; if(!C) return;
+    const ctx = new C(); [880, 1175, 880].forEach((f,i)=>{
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f; o.connect(g); g.connect(ctx.destination);
+      const t = ctx.currentTime + i*0.22; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.25,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+0.2);
+      o.start(t); o.stop(t+0.21);
+    });
+  }catch(e){}
+}
+function notifyNewOrders(list){
+  if(!list.length) return;
+  const first = list[0], text = list.length===1 ? ('New order ' + first.id + ' · ' + inr(first.total) + ' · ' + (first.name||'Customer')) : (list.length + ' new orders just placed');
+  beep();
+  let bar = document.getElementById('newOrderBar');
+  if(!bar){ bar = document.createElement('div'); bar.id = 'newOrderBar'; bar.setAttribute('role','alert');
+    bar.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;background:#4A0E1E;color:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.3);font-weight:600;max-width:92vw;cursor:pointer';
+    bar.onclick = ()=>{ bar.remove(); location.hash = '#orders'; }; document.body.appendChild(bar); }
+  bar.textContent = '🛎 ' + text + ' (tap to view)';
+  try{ if('Notification' in window && Notification.permission==='granted') new Notification('Vannai Sri Santhi — New order', {body:text, icon:'assets/apple-touch-icon.png', tag:'vss-new-order'}); }catch(e){}
+  if(document.visibilityState!=='visible' && !titleTimer){ let on = false;
+    titleTimer = setInterval(()=>{ document.title = (on = !on) ? '🛎 New order!' : BASE_TITLE; }, 1000);
+    document.addEventListener('visibilitychange', function clr(){ if(document.visibilityState==='visible'){ clearInterval(titleTimer); titleTimer = null; document.title = BASE_TITLE; document.removeEventListener('visibilitychange', clr); } });
+  }
+}
+function enableAlerts(){
+  beep(); // a click is needed before browsers allow sound
+  const b = document.getElementById('alertsBtn');
+  if(!('Notification' in window)){ if(b) b.textContent = 'Sound alerts on'; return; }
+  Notification.requestPermission().then(p=>{ if(b) b.textContent = p==='granted' ? 'Alerts on ✓' : 'Sound alerts on (popups blocked)'; });
+}
+setInterval(()=>{ if(!ordersLoading) loadPaidOrders(); }, 60000);
+
+let ordersLoading = false;
+async function loadPaidOrders(){
+  if(ordersLoading) return;
+  ordersLoading = true;
+  const btn = document.getElementById('refreshBtn'); if(btn){ btn.disabled = true; btn.textContent = 'Refreshing…'; }
+  try{
+    const r = await fetch('/api/admin/orders', {credentials:'same-origin', cache:'no-store'});
+    const j = await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(j.error || 'Could not load orders');
+    const keepSeen = paidData.seen !== undefined ? paidData.seen : lastSeen(); // "new" = arrived since the admin last looked
+    const prevIds = knownOrderIds; // null on the first load, so old orders never trigger an alert
+    knownOrderIds = new Set((j.orders||[]).map(o=>o.razorpayOrderId));
+    if(prevIds) notifyNewOrders((j.orders||[]).filter(o=>!prevIds.has(o.razorpayOrderId)));
+    paidData = j; paidData.seen = keepSeen;
+    renderPaidOrders(); renderCustomers();
+    document.getElementById('updatedAt').textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    if(document.visibilityState==='visible') setTimeout(markSeen, 4000);
+  }catch(e){
+    document.getElementById('paidSummary').innerHTML = '<span style="color:#a33;font-weight:600;">Could not load orders: ' + escH(e.message) + '</span> — press Refresh to try again.';
+  }finally{
+    ordersLoading = false;
+    if(btn){ btn.disabled = false; btn.textContent = 'Refresh'; }
+  }
+}
+function statTile(label, value, sub, tone){ return `<div class="stat ${tone||''}"><div class="stat-v">${value}</div><div class="stat-l">${label}</div>${sub?`<div class="stat-s">${sub}</div>`:''}</div>`; }
+function renderStats(){
+  const orders = paidData.orders || [], st = paidData.stats || {};
+  const today = istDay(new Date());
+  const t = orders.filter(o=>istDay(o.date)===today);
+  const avg = orders.length ? Math.round((st.revenue||0)/orders.length) : 0;
+  document.getElementById('statGrid').innerHTML =
+    statTile('Orders today', t.length, inr(t.reduce((s,o)=>s+o.total,0)) + ' collected') +
+    statTile('Total paid orders', orders.length, 'Avg ' + inr(avg) + ' per order') +
+    statTile('Total revenue', inr(st.revenue), 'Includes delivery charges') +
+    statTile('Customers', st.customers||0, (st.repeatCustomers||0) + ' returning') +
+    statTile('Abandoned checkouts', st.abandoned||0, 'Started but not paid', 'muted') +
+    (st.noWhatsapp ? statTile('No WhatsApp confirmation', st.noWhatsapp, 'Customer may need a call', 'warn') : '');
+  document.getElementById('paidWarn').innerHTML = paidData.truncated
+    ? '<div class="warn-box"><b>Older orders not shown.</b> Only the newest 1,200 payment attempts are loaded. Older paid orders are still safe in your Razorpay dashboard.</div>' : '';
+}
+function filteredOrders(){
+  const q = (document.getElementById('orderSearch').value||'').trim().toLowerCase();
+  const range = document.getElementById('orderRange').value;
+  const today = istDay(new Date());
+  const cutoff = range==='7' || range==='30' ? Date.now() - Number(range)*86400000 : 0;
+  return (paidData.orders||[]).filter(o=>{
+    if(range==='today' && istDay(o.date)!==today) return false;
+    if(cutoff && new Date(o.date).getTime() < cutoff) return false;
+    if(!q) return true;
+    return [o.id,o.name,o.phone,o.email,o.address,o.state,o.items].join(' ').toLowerCase().includes(q);
+  });
+}
+function renderPaidOrders(){
+  renderStats();
+  const all = paidData.orders || [], list = filteredOrders();
+  const seen = paidData.seen || '';
+  const fresh = seen ? all.filter(o=>o.date > seen).length : 0;
+  const pill = document.getElementById('newPill');
+  pill.hidden = !fresh; pill.textContent = fresh + ' new';
+  document.getElementById('paidSummary').textContent = list.length===all.length
+    ? all.length + ' paid order' + (all.length===1?'':'s')
+    : 'Showing ' + list.length + ' of ' + all.length + ' paid orders';
+  document.getElementById('paidOrdersList').innerHTML = list.length ? list.map(o=>{
+    const isNew = seen && o.date > seen;
+    return `
+    <div class="order-card${isNew?' is-new':''}">
+      <div class="order-top">
+        <span class="order-id">#${escH(o.id)}</span>
+        <span class="order-status paid">Paid</span>
+        ${isNew?'<span class="order-status new">New</span>':''}
+        <span class="order-when">${escH(fmtDate(o.date))}</span>
+        <span class="order-total">${inr(o.total)}</span>
+      </div>
+      <div class="order-grid">
+        <div><div class="k">Customer</div><div class="v"><b>${escH(o.name)||'—'}</b></div><div class="v">${escH(fmtPhone(o.phone))||'—'}${o.email?' · '+escH(o.email):''}</div></div>
+        <div><div class="k">Delivery address</div><div class="v">${escH(o.address)||'—'}</div><div class="v">${escH(o.state)}</div></div>
+        <div><div class="k">Items</div><div class="v">${escH(o.items)||'—'}</div><div class="v">Delivery: ${o.delivery>0?inr(o.delivery):'Free / pickup'}</div></div>
+      </div>
+      <div class="order-foot">
+        <span class="chip ${o.whatsapp?'ok':'bad'}" title="WhatsApp order confirmation to the customer">${o.whatsapp?'✓ WhatsApp sent':'✕ WhatsApp not sent'}</span>
+        <span class="chip ${o.invoice?'ok':'off'}" title="PDF invoice sent on WhatsApp">${o.invoice?'✓ Invoice sent':'Invoice pending'}</span>
+        <span class="order-actions">
+          <button type="button" class="print-order" onclick="printOrderBill('${escH(o.razorpayOrderId)}')">Print bill</button>
+          <button type="button" class="trash-btn" title="Remove from list" aria-label="Remove order ${escH(o.id)}" onclick="removeOrder('${escH(o.razorpayOrderId)}','${escH(o.id)}')">${TRASH_SVG}</button>
+        </span>
+      </div>
+    </div>`;}).join('') : '<div class="empty-note">' + (all.length ? 'No orders match your search.' : 'No paid orders yet — they appear here the moment a customer pays.') + '</div>';
+}
+function filteredCustomers(){
+  const q = (document.getElementById('custSearch').value||'').trim().toLowerCase();
+  return (paidData.customers||[]).filter(c=>!q || [c.name,c.phone,fmtPhone(c.phone),c.email,c.state,c.address].join(' ').toLowerCase().includes(q));
+}
+function renderCustomers(){
+  const all = paidData.customers || [], list = filteredCustomers();
+  document.getElementById('customerList').innerHTML = list.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Customer</th><th>Phone</th><th>State</th><th class="num">Orders</th><th class="num">Spent</th><th>Last order</th><th></th></tr></thead><tbody>` +
+    list.map(c=>{ const i = all.indexOf(c); return `<tr><td><b>${escH(c.name)||'—'}</b>${c.email?`<div class="sub">${escH(c.email)}</div>`:''}</td><td>${escH(fmtPhone(c.phone))||'—'}</td><td>${escH(c.state)||'—'}</td><td class="num">${c.orders}${c.orders>1?' <span class="chip ok">returning</span>':''}</td><td class="num">${inr(c.spent)}</td><td>${escH(fmtDate(c.lastOrder))}</td><td><button type="button" class="trash-btn" title="Remove customer" aria-label="Remove customer ${escH(c.name)}" onclick="removeCustomer(${i})">${TRASH_SVG}</button></td></tr>`; }).join('') +
+    '</tbody></table></div><div class="hint">' + list.length + ' customer' + (list.length===1?'':'s') + ' · ' + inr(list.reduce((s,c)=>s+c.spent,0)) + ' total spent</div>'
+    : '<div class="empty-note">' + (all.length ? 'No customers match your search.' : 'No customers yet.') + '</div>';
+}
+// Remove = hide from this list (the payment record stays in Razorpay for accounts/refunds).
+async function hideOrders(ids){
+  const r = await fetch('/api/admin/hide-orders', {method:'POST', headers:{'Content-Type':'application/json'}, credentials:'same-origin', body: JSON.stringify({orderIds: ids})});
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.error || 'Remove failed');
+  return j.hidden || 0;
+}
+async function removeOrder(rzpId, label){
+  if(!confirm('Remove order #' + label + ' from this list?\n\nThe payment record stays in your Razorpay dashboard.')) return;
+  try{ await hideOrders([rzpId]); showToast('Order removed from the list.'); }catch(e){ showToast('Could not remove: ' + e.message); }
+  loadPaidOrders();
+}
+async function removeCustomer(i){
+  const c = paidData.customers[i]; if(!c) return;
+  if(!confirm('Remove ' + (c.name || 'this customer') + ' and their ' + c.orders + ' order(s) from this list?\n\nThe payment records stay in your Razorpay dashboard.')) return;
+  const ids = c.razorpayOrderIds.slice();
+  try{
+    let done = 0;
+    for(let k=0;k<ids.length;k+=50) done += await hideOrders(ids.slice(k,k+50)); // endpoint accepts 50 at a time
+    showToast('Customer removed (' + done + ' order' + (done===1?'':'s') + ').');
+  }catch(e){ showToast('Could not remove: ' + e.message); }
+  loadPaidOrders();
+}
+function printOrderBill(rzpId){
+  const o = (paidData.orders||[]).find(x=>x.razorpayOrderId===rzpId); if(!o) return;
+  const sub = Math.max(0, o.total - (o.delivery||0));
+  document.getElementById('billPrintArea').innerHTML = `
+    <div style="text-align:center;border-bottom:1px dashed #ccc;padding-bottom:10px;margin-bottom:10px;">
+      <div style="font-family:'Cormorant Garamond',serif;font-weight:700;font-size:19px;color:var(--maroon);">${escH(data.shop.nameEn)}</div>
+      <div style="font-size:11px;color:#7A5A3A;margin-top:3px;">${escH(data.shop.city)} · ${escH(data.shop.phone)}</div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#7A5A3A;margin-bottom:6px;">
+      <span>Bill / Order #${escH(o.id)}</span>
+      <span style="background:rgba(74,14,30,0.12);color:var(--maroon);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:.4px;padding:3px 9px;border-radius:999px;">Paid</span>
+    </div>
+    <div style="font-size:11px;color:#7A5A3A;margin-bottom:12px;">${escH(fmtDate(o.date))}</div>
+    <div style="font-size:13px;line-height:1.6;margin-bottom:10px;"><b>Items:</b> ${escH(o.items)}</div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;border-top:1.5px dashed #ccc;padding-top:8px;"><span>Items subtotal</span><span>${inr(sub)}</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:4px;"><span>Delivery${o.state?' ('+escH(o.state)+')':''}</span><span>${o.delivery>0?inr(o.delivery):'Free'}</span></div>
+    <div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px;border-top:1.5px dashed #ccc;margin-top:8px;padding-top:10px;color:var(--maroon);"><span>Total Paid</span><span>${inr(o.total)}</span></div>
+    <div style="font-size:11px;color:#7A5A3A;margin-top:12px;border-top:1px dashed #ccc;padding-top:10px;">
+      Billed to: ${escH(o.name)} · ${escH(fmtPhone(o.phone))}<br>${escH(o.address)}${o.state?', '+escH(o.state):''}
+    </div>`;
+  window.print();
+}
+// Spreadsheet-safe CSV: cells starting with = + - @ are prefixed so they cannot run as formulas.
+function csvCell(v){ let s = String(v==null?'':v).replace(/[\r\n]+/g,' '); if(/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g,'""') + '"'; }
+function saveCsv(rows, name){
+  const blob = new Blob(['﻿' + rows.map(r=>r.map(csvCell).join(',')).join('\r\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+}
+function downloadOrdersCsv(){ // exports what the filters currently show
+  saveCsv([['Order ID','Date','Name','Phone','Email','Address','State','Items','Delivery (INR)','Total (INR)','WhatsApp sent','Invoice sent']]
+    .concat(filteredOrders().map(o=>[o.id, fmtDate(o.date), o.name, fmtPhone(o.phone), o.email, o.address, o.state, o.items, o.delivery, o.total, o.whatsapp?'Yes':'No', o.invoice?'Yes':'No'])), 'vannai-orders.csv');
+}
+function downloadCustomersCsv(){
+  saveCsv([['Name','Phone','Email','State','Latest address','Orders','Total spent (INR)','First order','Last order']]
+    .concat(filteredCustomers().map(c=>[c.name, fmtPhone(c.phone), c.email, c.state, c.address, c.orders, c.spent, fmtDate(c.firstOrder), fmtDate(c.lastOrder)])), 'vannai-customers.csv');
+}
+loadPaidOrders();
+setInterval(()=>{ if(document.visibilityState==='visible') loadPaidOrders(); }, 60000); // keep the list live
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') loadPaidOrders(); });

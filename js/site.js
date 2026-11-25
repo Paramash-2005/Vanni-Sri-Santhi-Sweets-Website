@@ -79,17 +79,30 @@ function loadSharedData(){
   try{ data = JSON.parse(raw); }catch(e){ return; }
   applySharedData(data);
 }
+// Footer address / phone / email are tappable on phones: directions, call, email.
+// Shows an Indian mobile as "+91 98765 43210" (display only; stored/sent values are untouched).
+function fmtPhone(p){ let d=String(p||'').replace(/\D/g,''); if(d.length===11&&d[0]==='0') d=d.slice(1); if(d.length===10) d='91'+d; return d.length===12&&d.startsWith('91') ? '+91 '+d.slice(2,7)+' '+d.slice(7) : String(p||''); }
+function syncFootLinks(){
+  const a=document.getElementById('footAddress'), p=document.getElementById('footPhone'), e=document.getElementById('footEmail');
+  if(a) a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.textContent.trim());
+  const d=document.getElementById('footDirections');
+  if(a&&d) d.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(a.textContent.trim());
+  if(p) p.href='tel:'+p.textContent.replace(/[^\d+]/g,'');
+  if(e) e.href='mailto:'+e.textContent.trim();
+}
 function applySharedData(data){
   if(data.shop){
     const s = data.shop;
     if(s.since){ const el = document.getElementById('sinceYearHeader'); if(el) el.textContent = s.since; SHOP_SINCE = parseInt(s.since) || SHOP_SINCE; }
-    if(s.city) { document.getElementById('heroEyebrow').textContent = `Est. ${s.since||'2004'} · ${s.city}`; document.getElementById('footAddress').textContent = s.city; }
+    if(s.city) { { const p=String(s.city).split(','); const short=p.length>2 ? p.slice(-2).join(',').replace(/-\d+/,'').trim() : s.city; document.getElementById('heroEyebrow').textContent = `Est. ${s.since||'2004'} · ${short}`; } document.getElementById('footAddress').textContent = s.city; }
     if(s.phone){ document.getElementById('footPhone').textContent = s.phone; document.getElementById('callBtn').setAttribute('onclick', `location.href='tel:${s.phone.replace(/\s/g,'')}'`); }
     if(s.hours) document.getElementById('footHours').textContent = s.hours;
     if(s.nameEn) SHOP_NAME_FOR_UPI = s.nameEn;
     if(s.whatsapp) SHOP_WHATSAPP = s.whatsapp;
     if(s.instagram) SHOP_INSTAGRAM = s.instagram;
+    syncFootLinks();
   }
+  if(data.delivery && typeof data.delivery==='object') DELIVERY = { defaultCharge: Number(data.delivery.defaultCharge)||0, states: data.delivery.states||{} };
   if(Array.isArray(data.sweets) && data.sweets.length) SWEETS = data.sweets;
   if(Array.isArray(data.savouries) && data.savouries.length) SAVOURIES = data.savouries;
   rebuildAll();
@@ -126,6 +139,24 @@ function getTrust(){
 
 /* ---------- STATE ---------- */
 let SHOP_NAME_FOR_UPI = 'Vannai Sri Santhi Sweets';
+const INDIA_STATES = ["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Andaman and Nicobar Islands","Chandigarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Jammu and Kashmir","Ladakh","Lakshadweep","Puducherry"];
+const PICKUP_OPTION = 'Store Pickup';
+let DELIVERY = { defaultCharge:0, states:{} }; // per-state courier charges, set by admin
+function deliveryCharge(){
+  const s = state.customer.state;
+  if(!s) return null;
+  if(s===PICKUP_OPTION) return 0;
+  const v = DELIVERY.states[s];
+  return (v!==undefined && v!=='' && Number.isFinite(Number(v))) ? Number(v) : DELIVERY.defaultCharge;
+}
+function money(n){ return n===null ? '—' : (n>0 ? '₹'+n : 'Free'); }
+function onStateChange(v){
+  state.customer.state = v;
+  const d = deliveryCharge();
+  const dv=document.getElementById('deliveryVal'), tv=document.getElementById('grandTotalVal');
+  if(dv) dv.textContent = d===null ? 'Select state' : money(d);
+  if(tv) tv.textContent = '₹' + (cartTotal() + (d||0));
+}
 let SHOP_WHATSAPP = '+919443555772';
 let SHOP_INSTAGRAM = 'https://www.instagram.com/vannai_sri_santhi_sweets';
 const ORDERS_KEY = 'vss_orders';
@@ -142,7 +173,7 @@ function loadCustomerProfile(){ try{ return JSON.parse(localStorage.getItem(CUST
 function saveCustomerProfile(profile){ try{ localStorage.setItem(CUSTOMER_KEY, JSON.stringify(profile)); }catch(e){} }
 function clearCustomerProfile(){ try{ localStorage.removeItem(CUSTOMER_KEY); }catch(e){} }
 
-let state = { tab:'sweets', cart:[], photos:{}, qty:{}, weight:{}, checkoutStep:'cart', customer:{name:'',phone:'',address:''} };
+let state = { tab:'sweets', cart:[], photos:{}, qty:{}, weight:{}, checkoutStep:'cart', customer:{name:'',phone:'',email:'',address:'',state:''} };
 const WEIGHT_OPTIONS = [250, 500, 1000];
 const DEFAULT_WEIGHT = WEIGHT_OPTIONS[0];
 ALL.forEach(i=>{ state.qty[i.id]=1; state.weight[i.id]=DEFAULT_WEIGHT; });
@@ -262,6 +293,7 @@ function renderCartBadge(){
   badge.textContent = c;
 }
 function renderDrawer(){
+  { const h=document.querySelector('#drawer .drawer-head h3'); if(h) h.textContent = ({cart:'Your Basket',login:'Your Details',details:'Checkout',done:'Order Confirmed'})[state.checkoutStep] || 'Your Basket'; }
   const body=document.getElementById('drawerBody');
   const foot=document.getElementById('drawerFoot');
   if(state.cart.length===0 && state.checkoutStep==='cart'){
@@ -293,21 +325,52 @@ function renderDrawer(){
     }).join('');
     foot.innerHTML = `
       <div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:14px;"><span>Subtotal</span><span>₹${cartTotal()}</span></div>
-      <button class="btn btn-gold" style="width:100%;justify-content:center;" onclick="state.checkoutStep='details';renderDrawer();">${icon('gift',15)} Proceed to Pay</button>`;
+      <button class="btn btn-gold" style="width:100%;justify-content:center;" onclick="proceedToCheckout()">${icon('gift',15)} Proceed to Pay</button>`;
+    return;
+  }
+  if(state.checkoutStep==='login'){
+    body.innerHTML = `
+      <div style="font-weight:700;font-size:14px;margin-bottom:6px;">Please log in to continue</div>
+      <div style="font-size:12px;color:var(--ink-soft);margin-bottom:14px;">Your basket is saved. Tell us who you are so we can confirm your order and reach you about delivery.</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <span class="fld">Full name</span>
+        <input type="text" id="cartLoginName" placeholder="Full name" autocomplete="name" autocapitalize="words" enterkeyhint="next" value="${escAttr(state.customer.name)}" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
+        <span class="fld">Mobile number (for order updates)</span>
+        <input type="tel" id="cartLoginPhone" inputmode="tel" autocomplete="tel" enterkeyhint="next" placeholder="Phone number" value="${escAttr(state.customer.phone)}" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
+        <span class="fld">Email (optional)</span>
+        <input type="email" id="cartLoginEmail" inputmode="email" autocomplete="email" autocapitalize="off" enterkeyhint="done" placeholder="Email (optional)" value="${escAttr(state.customer.email)}" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
+      </div>`;
+    foot.innerHTML = `
+      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:14px;"><span>Subtotal</span><span>₹${cartTotal()}</span></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline" style="flex:1;justify-content:center;" onclick="state.checkoutStep='cart';renderDrawer();">Back</button>
+        <button class="btn btn-gold" id="cartLoginBtn" style="flex:2;justify-content:center;" onclick="cartLogin()">Log in &amp; Continue</button>
+      </div>`;
     return;
   }
   if(state.checkoutStep==='details'){
     body.innerHTML = `
       <div style="font-weight:700;font-size:14px;margin-bottom:12px;">Delivery Details</div>
       <div style="display:flex;flex-direction:column;gap:10px;">
-        <input type="text" id="custName" placeholder="Full name" value="${state.customer.name}" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
-        <input type="text" id="custPhone" placeholder="Phone number" value="${state.customer.phone}" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
-        <textarea id="custAddress" rows="3" placeholder="Delivery address / or write Store Pickup" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;font-family:inherit;">${state.customer.address}</textarea>
+        <span class="fld">Full name</span>
+        <input type="text" id="custName" placeholder="Full name" autocomplete="name" autocapitalize="words" enterkeyhint="next" value="${escAttr(state.customer.name)}" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
+        <span class="fld">Mobile number (WhatsApp)</span>
+        <input type="tel" id="custPhone" inputmode="tel" autocomplete="tel" enterkeyhint="next" placeholder="Phone number" value="${escAttr(state.customer.phone)}" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
+        <span class="fld">State / delivery location</span>
+        <select id="custState" autocomplete="address-level1" onchange="onStateChange(this.value)" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;background:#fff;font-family:inherit;">
+          <option value="">State</option>
+          <option value="${PICKUP_OPTION}" ${state.customer.state===PICKUP_OPTION?'selected':''}>Store Pickup (no delivery charge)</option>
+          ${INDIA_STATES.map(s=>`<option value="${escAttr(s)}" ${state.customer.state===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+        <span class="fld">Delivery address</span>
+        <textarea id="custAddress" rows="3" autocomplete="street-address" autocapitalize="words" placeholder="Delivery address / or write Store Pickup" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;font-family:inherit;">${escAttr(state.customer.address)}</textarea>
       </div>
       <div style="margin-top:16px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px;font-size:11.5px;color:var(--ink-soft);">Sold by weight in 250g, 500g and 1kg packs. Perishable goods — all sales final once shipped.</div>
     `;
     foot.innerHTML = `
-      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:14px;"><span>Total</span><span>₹${cartTotal()}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span>Subtotal</span><span>₹${cartTotal()}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;"><span>Delivery / courier${state.customer.state && state.customer.state!==PICKUP_OPTION ? ' ('+state.customer.state+')' : ''}</span><span id="deliveryVal">${deliveryCharge()===null ? 'Select state' : money(deliveryCharge())}</span></div>
+      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:14px;"><span>Total</span><span id="grandTotalVal">₹${cartTotal() + (deliveryCharge()||0)}</span></div>
       <div style="display:flex;gap:8px;">
         <button class="btn btn-outline" style="flex:1;justify-content:center;" onclick="state.checkoutStep='cart';renderDrawer();">Back</button>
         <button class="btn btn-gold" id="payNowBtn" style="flex:2;justify-content:center;" onclick="goToPay()">${icon('grid',15)} Pay Securely</button>
@@ -335,6 +398,7 @@ function renderDrawer(){
       </div>
       <div id="billArea" style="background:var(--card);border:1.5px solid var(--gold);border-radius:12px;padding:18px;margin-top:8px;">
         <div style="text-align:center;border-bottom:1px dashed var(--line);padding-bottom:10px;margin-bottom:10px;">
+          <img src="assets/logo.png" alt="" style="width:64px;height:64px;border-radius:50%;margin:0 auto 6px;display:block;">
           <div style="font-family:'Cormorant Garamond',serif;font-weight:700;font-size:17px;color:var(--maroon);">${SHOP_NAME_FOR_UPI}</div>
           <div style="font-size:10.5px;color:var(--ink-soft);margin-top:3px;">${document.getElementById('footAddress').textContent} · ${document.getElementById('footPhone').textContent}</div>
         </div>
@@ -352,11 +416,12 @@ function renderDrawer(){
           </tr></thead>
           <tbody>${rows}</tbody>
         </table>
+        ${o.delivery ? `<div style="display:flex;justify-content:space-between;font-size:12px;border-top:1px solid var(--line);margin-top:8px;padding-top:8px;"><span>Delivery / courier${o.delivery.state && o.delivery.state!==PICKUP_OPTION ? ' ('+o.delivery.state+')' : ''}</span><span>${money(o.delivery.charge)}</span></div>` : ''}
         <div style="display:flex;justify-content:space-between;font-weight:700;font-size:14px;border-top:1.5px dashed var(--line);margin-top:10px;padding-top:10px;color:var(--maroon);"><span>Order Total</span><span>₹${o.total}</span></div>
         <div style="font-size:10.5px;color:var(--ink-soft);margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;">
-          Billed to: ${o.customer.name} · ${o.customer.phone}<br>${o.customer.address}
+          Billed to: ${o.customer.name} · ${fmtPhone(o.customer.phone)}<br>${o.customer.address}${o.delivery && o.delivery.state && o.delivery.state!==PICKUP_OPTION ? ', '+o.delivery.state : ''}
         </div>
-        ${o.whatsapp==='sent' ? `<div style="font-size:11.5px;color:#2e7d32;margin-top:10px;font-weight:600;">${icon('whatsapp',13)} Order confirmation sent to your WhatsApp (${o.customer.phone}).</div>` : ''}
+        ${o.whatsapp==='sent' ? `<div style="font-size:11.5px;color:#2e7d32;margin-top:10px;font-weight:600;">${icon('whatsapp',13)} Order confirmation sent to your WhatsApp (${fmtPhone(o.customer.phone)}).</div>` : ''}
       </div>`;
     foot.innerHTML = `
       <div style="display:flex;gap:8px;">
@@ -377,12 +442,37 @@ function renderShopLinks(){
   if(enquire) enquire.href = buildWhatsappLink(`Hi ${SHOP_NAME_FOR_UPI}! I'd like to enquire about a bulk/wedding order.\nOccasion: \nApprox. quantity: `);
   document.querySelectorAll('[data-wa]').forEach(a=>{ a.href = buildWhatsappLink(a.dataset.wa); });
 }
+function escAttr(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function proceedToCheckout(){
+  const profile = loadCustomerProfile();
+  if(profile && profile.name && profile.phone){
+    state.customer.name = profile.name; state.customer.phone = profile.phone; state.customer.email = profile.email||'';
+    state.checkoutStep = 'details';
+  } else {
+    state.checkoutStep = 'login';
+  }
+  renderDrawer();
+}
+function cartLogin(){
+  const name = document.getElementById('cartLoginName').value.trim();
+  const phone = document.getElementById('cartLoginPhone').value.trim();
+  const email = document.getElementById('cartLoginEmail').value.trim();
+  if(!name || phone.replace(/\D/g,'').length < 10){ showToast('Please enter your name and a valid phone number'); return; }
+  if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ showToast('Please enter a valid email'); return; }
+  saveCustomerProfile({name, phone, email});
+  state.customer.name = name; state.customer.phone = phone; state.customer.email = email;
+  showToast('Welcome, ' + name + '!');
+  state.checkoutStep = 'details';
+  renderDrawer();
+}
 function goToPay(){
   const name = document.getElementById('custName').value.trim();
   const phone = document.getElementById('custPhone').value.trim();
   const address = document.getElementById('custAddress').value.trim();
+  const st = document.getElementById('custState').value;
   if(!name || !phone || !address){ showToast('Please fill in your name, phone and address'); return; }
-  state.customer = {name, phone, address};
+  if(!st){ showToast('Please choose your state'); return; }
+  state.customer = {name, phone, email: state.customer.email||'', address, state: st};
   const existingProfile = loadCustomerProfile();
   saveCustomerProfile({name, phone, email: existingProfile ? existingProfile.email||'' : ''});
   startRazorpayCheckout();
@@ -400,7 +490,6 @@ async function startRazorpayCheckout(){
   }
   if(typeof Razorpay === 'undefined'){ showToast('Payment gateway failed to load. Please refresh and try again.'); return; }
   setPayButtonBusy(true);
-  const amount = cartTotal();
   const orderRef = 'VSS' + Math.floor(1000 + Math.random()*9000); // shown to the customer AND used as the receipt id in the WhatsApp message
   let orderData;
   try{
@@ -410,7 +499,7 @@ async function startRazorpayCheckout(){
       body: JSON.stringify({
         items: state.cart.map(l=>({ id:l.id, weightG:l.weightG, packs:l.packs })),
         receipt: orderRef,
-        customer: { name: state.customer.name, phone: state.customer.phone }
+        customer: { name: state.customer.name, phone: state.customer.phone, email: state.customer.email||'', address: state.customer.address, state: state.customer.state }
       })
     });
     orderData = await orderRes.json();
@@ -434,7 +523,7 @@ async function startRazorpayCheckout(){
     description: 'Order at ' + SHOP_NAME_FOR_UPI,
     prefill: { name: state.customer.name, contact: state.customer.phone },
     theme: { color: '#8a1c2b' },
-    handler: function(response){ verifyAndCompleteOrder(response, orderRef); },
+    handler: function(response){ verifyAndCompleteOrder(response, orderRef, orderData); },
     modal: { ondismiss: function(){ setPayButtonBusy(false); } }
   });
   rzp.on('payment.failed', function(resp){
@@ -443,7 +532,7 @@ async function startRazorpayCheckout(){
   });
   rzp.open();
 }
-async function verifyAndCompleteOrder(response, orderRef){
+async function verifyAndCompleteOrder(response, orderRef, orderData){
   let waStatus = 'off';
   try{
     const verifyRes = await fetch('/api/verify-payment', {
@@ -472,7 +561,8 @@ async function verifyAndCompleteOrder(response, orderRef){
     id, date: new Date().toLocaleString('en-IN'),
     customer: state.customer,
     items: state.cart.map(l=>({ id:l.id, name:findItem(l.id).en, weightG:l.weightG, packs:l.packs, price:findItem(l.id).price })),
-    total: cartTotal(),
+    total: Math.round((orderData.amount||0)/100), // server-priced total incl. delivery
+    delivery: { state: state.customer.state, charge: orderData.delivery||0 },
     status: 'paid',
     paymentId: response.razorpay_payment_id,
     whatsapp: waStatus
@@ -484,7 +574,24 @@ async function verifyAndCompleteOrder(response, orderRef){
   renderCartBadge();
   renderDrawer();
 }
-function printBill(){ window.print(); }
+// Prints ONLY the bill, as a single A4 page, from a clean hidden frame. (Printing the live page made
+// the hidden storefront still take up ~10 blank pages.)
+function printBill(){
+  const bill = document.getElementById('billArea');
+  if(!bill){ window.print(); return; }
+  const css = [...document.querySelectorAll('link[rel="stylesheet"]')].map(l=>`<link rel="stylesheet" href="${l.href}">`).join('');
+  const f = document.createElement('iframe');
+  f.setAttribute('aria-hidden','true');
+  f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+  f.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><title>Invoice ${state.lastOrder ? state.lastOrder.id : ''}</title>${css}
+    <style>@page{size:A4;margin:12mm;}html,body{margin:0;padding:0;background:#fff!important;background-image:none!important;}
+    #billArea{width:100%;max-width:100%;box-sizing:border-box;margin:0;page-break-inside:avoid;break-inside:avoid;}</style></head>
+    <body>${bill.outerHTML}</body></html>`;
+  f.onload = ()=>{
+    setTimeout(()=>{ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ window.print(); } setTimeout(()=>f.remove(), 2000); }, 400);
+  };
+  document.body.appendChild(f);
+}
 
 /* ---------- ACCOUNT ---------- */
 function toggleAcctDrawer(open){
@@ -500,9 +607,12 @@ function renderAcctDrawer(){
     body.innerHTML = `
       <div style="font-size:12.5px;color:var(--ink-soft);margin-bottom:14px;">Save your details once, and we'll fill them in automatically at checkout and show your order history here.</div>
       <div style="display:flex;flex-direction:column;gap:10px;">
-        <input type="text" id="loginName" placeholder="Full name" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
-        <input type="text" id="loginPhone" placeholder="Phone number" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
-        <input type="email" id="loginEmail" placeholder="Email (optional)" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
+        <span class="fld">Full name</span>
+        <input type="text" id="loginName" placeholder="Full name" autocomplete="name" autocapitalize="words" enterkeyhint="next" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
+        <span class="fld">Mobile number</span>
+        <input type="tel" id="loginPhone" inputmode="tel" autocomplete="tel" enterkeyhint="next" placeholder="Phone number" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
+        <span class="fld">Email (optional)</span>
+        <input type="email" id="loginEmail" inputmode="email" autocomplete="email" autocapitalize="off" enterkeyhint="done" placeholder="Email (optional)" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
       </div>`;
     foot.innerHTML = `<button class="btn btn-gold" style="width:100%;justify-content:center;" onclick="loginCustomer()">Continue</button>`;
     return;
@@ -511,7 +621,7 @@ function renderAcctDrawer(){
   body.innerHTML = `
     <div style="padding:14px;background:var(--ivory-deep);border-radius:10px;margin-bottom:16px;">
       <div style="font-weight:700;font-size:14px;">${profile.name}</div>
-      <div style="font-size:12px;color:var(--ink-soft);margin-top:2px;">${profile.phone}${profile.email?' · '+profile.email:''}</div>
+      <div style="font-size:12px;color:var(--ink-soft);margin-top:2px;">${fmtPhone(profile.phone)}${profile.email?' · '+profile.email:''}</div>
     </div>
     <div style="font-weight:700;font-size:13px;margin-bottom:10px;">My Orders</div>
     ${myOrders.length===0 ? `<div style="font-size:12.5px;color:var(--ink-soft);">No orders yet.</div>` : myOrders.map(o=>`
@@ -531,7 +641,7 @@ function loginCustomer(){
   const email = document.getElementById('loginEmail').value.trim();
   if(!name || !phone){ showToast('Please enter your name and phone number'); return; }
   saveCustomerProfile({name, phone, email});
-  state.customer.name = name; state.customer.phone = phone;
+  state.customer.name = name; state.customer.phone = phone; state.customer.email = email;
   showToast('Welcome, ' + name + '!');
   renderAcctDrawer();
 }
@@ -553,9 +663,12 @@ function renderQueryDrawer(){
   body.innerHTML = `
     <div style="font-size:12.5px;color:var(--ink-soft);margin-bottom:14px;">Have a question about an order, bulk pricing, or anything else? Send us a query and we'll get back to you by email.</div>
     <div style="display:flex;flex-direction:column;gap:10px;">
-      <input type="text" id="queryName" placeholder="Your name" value="${profile.name||''}" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
-      <input type="text" id="queryPhone" placeholder="Phone number (optional)" value="${profile.phone||''}" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
-      <textarea id="queryMessage" rows="5" placeholder="Type your question here..." style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;font-family:inherit;"></textarea>
+      <span class="fld">Your name</span>
+        <input type="text" id="queryName" placeholder="Your name" autocomplete="name" autocapitalize="words" value="${profile.name||''}" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
+      <span class="fld">Mobile number (optional)</span>
+        <input type="tel" id="queryPhone" inputmode="tel" autocomplete="tel" placeholder="Phone number (optional)" value="${profile.phone||''}" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
+      <span class="fld">Your question</span>
+        <textarea id="queryMessage" rows="5" placeholder="Type your question here..." style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;font-family:inherit;"></textarea>
     </div>
     <div style="margin-top:14px;font-size:11px;color:var(--ink-soft);">This opens your email app, addressed to ${SHOP_QUERY_EMAIL}.</div>
   `;
@@ -596,3 +709,4 @@ fetch('/api/shop-data').then(r=>r.ok?r.json():null).then(d=>{
   if(!d || !d.shop || !Array.isArray(d.sweets)) return;
   applySharedData(d); renderAll();
 }).catch(()=>{});
+document.addEventListener("DOMContentLoaded",()=>{try{syncFootLinks();}catch(e){}});

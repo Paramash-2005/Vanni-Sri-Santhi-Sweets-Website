@@ -20,8 +20,9 @@ vannai-website/
 │   ├── site.js                 all customer site logic (products, cart, checkout)
 │   ├── chat-widget.js           AI assistant widget logic
 │   └── admin.js                 admin dashboard logic
-├── api/
-│   └── chat.js                  serverless backend for the AI assistant (Vercel function)
+├── api/                      serverless functions: chat, create-order, verify-payment, razorpay-webhook, shop-data, admin/*
+├── lib/                      invoice, WhatsApp and fulfilment helpers
+├── robots.txt / 404.html
 └── middleware.js                password-protects admin.html (server-side, secure)
 ```
 
@@ -42,7 +43,12 @@ vannai-website/
 In your Vercel project: Settings → Environment Variables. Add all of these:
 - `GROQ_API_KEY` — a **free** key from console.groq.com (no credit card needed) — powers the AI assistant at no cost
 - `ADMIN_PASSWORD` — a password you choose, to protect admin.html (do NOT reuse a password from anywhere else)
-- `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` — power real UPI checkout (see step 3b below)
+- `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET` — power real UPI checkout (see step 3b below)
+- `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEMPLATE_NAME`, `WHATSAPP_INVOICE_TEMPLATE` (optional `WHATSAPP_TEMPLATE_LANG`) — WhatsApp confirmation + invoice; see `lib/whatsapp.js`
+- `WHATSAPP_OWNER_PHONE` and `WHATSAPP_OWNER_TEMPLATE` — sends the owner a "new order" WhatsApp (order id, customer + phone, items, total, address) once per paid order. The template needs 5 body variables in that order; create and get it approved in Meta WhatsApp Manager (category Utility). Without a template it sends plain text, which only arrives if the owner messaged the shop number in the last 24 hours.
+- **Admin popup alerts:** open admin.html and press **Enable new-order alerts** once per browser. While the page is open (even in a background tab) it checks every 60 seconds and plays a sound, shows a banner and a browser notification for each new paid order. Closed tab = no popup, so rely on the WhatsApp alert too.
+- `GROQ_MODEL` (optional) — override the AI assistant model
+- Store all of these only in Vercel Environment Variables; never commit them
 
 Then redeploy: Deployments tab → latest deployment → ⋯ → Redeploy.
 
@@ -80,10 +86,11 @@ Log into `yourdomain.com/admin.html` with the password from step 3, and fill in:
 
 **About the product images:** the site ships with no stock or generated product pictures. Items show a blank slot until you upload a real photo for them through admin.html.
 
-### 7. One limitation to know about
-Admin changes currently save to whichever browser you used to edit them — they won't yet appear for customers visiting from other devices. For that, this needs a real shared database. It's the next thing to build when you're ready — ask any time.
-
-**This also affects paid orders:** a customer's order is saved in *their own browser's* storage, not sent anywhere else. Razorpay will show you every real payment in its own dashboard (dashboard.razorpay.com → Payments), so you'll never lose track of money received — but the order details (name, address, items) currently only show up in admin.html if you check it from that same customer's device. Until the shared database above is built, plan to also confirm order details with customers directly (phone/WhatsApp) rather than relying on admin.html alone to see every order.
+### 7. How orders and data are stored
+- **Orders:** Razorpay is the source of truth. At checkout the customer's name, phone, address, state and items are saved as notes on the Razorpay order (private to your Razorpay account). `admin.html` → Orders reads paid orders back from Razorpay, so you see every order from any device. "Remove" in admin only hides an order from that list; the payment record stays in Razorpay.
+- **After payment:** a WhatsApp confirmation and a PDF invoice are sent once per order (needs the `WHATSAPP_*` variables below). `api/razorpay-webhook.js` covers customers who close the tab after paying — add it in Razorpay → Settings → Webhooks (events `order.paid`, `payment.captured`) with secret `RAZORPAY_WEBHOOK_SECRET`.
+- **Prices, products, photos:** saved in Vercel Blob (see below), shared by all visitors.
+- `apps-script/Code.gs` (Google Sheets receiver) is **not used** by the site at the moment.
 
 ## Ongoing edits
 To change code (not just prices/photos), edit files in your GitHub repository — Vercel automatically redeploys within a minute or two of any change.
@@ -93,5 +100,5 @@ Photos and edits made in admin.html are saved to Vercel Blob so **every customer
 1. Vercel dashboard → your project → **Storage** → **Create** → **Blob** → create a store (keep it in a region near you). Connect it to the project.
 2. Vercel adds `BLOB_READ_WRITE_TOKEN` automatically. Never paste it into code or commit it.
 3. Redeploy. Open admin.html, upload photos, press **Save All Changes**.
-Notes: admin API routes (`/api/admin/*`) are protected by the same ADMIN_PASSWORD as admin.html. Only product photos and shop prices are stored — no customer or order data.
+Notes: admin API routes (`/api/admin/*`) are protected by the same ADMIN_PASSWORD as admin.html. Only product photos, prices and shop settings are stored there. Order drafts (product lines only, no personal data) are temporary; invoice PDFs are briefly public (random URL) only so WhatsApp can download them, then deleted about 20 seconds after sending (immediately if sending fails).
 No photo size or total-storage limit in the code (photos are auto-resized for fast loading; only your Vercel plan's Blob quota applies). Replacing a photo deletes the old copy automatically.
