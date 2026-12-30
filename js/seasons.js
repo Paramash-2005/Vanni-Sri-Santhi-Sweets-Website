@@ -30,19 +30,19 @@
     {
       id: 'christmas', md: '12-25', before: 14, after: 8,
       effect: 'snow', lanterns: true,
-      badge: 'Christmas & New Year · கிறிஸ்துமஸ்', heroWords: 'Sweet Moments|for Christmas & the New Year',
-      ta: 'கிறிஸ்துமஸ் மற்றும் புத்தாண்டு வாழ்த்துக்கள்',
+      badge: 'Christmas & New Year {Y} · கிறிஸ்துமஸ்', heroWords: 'Sweet Moments|for Christmas & New Year {Y}',
+      ta: 'கிறிஸ்துமஸ் மற்றும் {Y} புத்தாண்டு வாழ்த்துக்கள்',
       heroP: 'Cakes, sweets and savouries from our Tirunelveli kitchen — ready to share at the table or send to family far away.',
       cta: 'Festive Gift Boxes',
-      eyebrow: 'Season of Sharing', title: 'Gift Boxes for Christmas & the New Year', fta: 'பண்டிகை பரிசுப் பெட்டிகள்',
+      eyebrow: 'Season of Sharing', title: 'Gift Boxes for Christmas & New Year {Y}', fta: 'பண்டிகை பரிசுப் பெட்டிகள்',
       copy: 'Pack a box for neighbours, colleagues or loved ones. Tell us the quantity and we will prepare and wrap it fresh.',
-      count: 'Christmas begins in', done: 'Merry Christmas & Happy New Year! · இனிய நல்வாழ்த்துக்கள்',
+      count: 'Christmas begins in', done: 'Merry Christmas & Happy New Year {Y}! · இனிய நல்வாழ்த்துக்கள்',
       hampers: [
         ['The Sweet Box', 'இனிப்புப் பெட்டி', 'Halwa, Mysore Pak and Milk Sweet — gentle, festive and easy to share.', 'Christmas Sweet Box (Halwa, Mysore Pak, Milk Sweet)'],
         ['The Celebration Box', 'கொண்டாட்டப் பெட்டி', 'A generous mix of sweets and savouries for the whole household.', 'Christmas Celebration Box (sweets + savouries)'],
         ['The Savoury Box', 'காரப் பெட்டி', 'Mixture, Muruku and Thattai for the New Year table.', 'New Year Savoury Box (Mixture, Muruku, Thattai)']
       ],
-      marquee: ['Merry Christmas & Happy New Year', 'Festive Gift Boxes', 'Tirunelveli Halwa', 'Mixture & Palkova', 'Ships Across Tamil Nadu & India', 'Bulk & Corporate Gifting Welcome']
+      marquee: ['Merry Christmas & Happy New Year {Y}', 'Festive Gift Boxes', 'Tirunelveli Halwa', 'Mixture & Palkova', 'Ships Across Tamil Nadu & India', 'Bulk & Corporate Gifting Welcome']
     },
     {
       id: 'pongal', md: '01-14', before: 12, after: 3,
@@ -117,7 +117,13 @@
   }
 
   var season = chosen || CLASSIC;
-  if (chosen) season.festival = true;
+  if (chosen) {
+    // {Y} in any text becomes the New Year's year, worked out from the date, so the wish never needs editing.
+    // Christmas also greets the New Year, so it shows the coming year (Dec 2026 -> 2027).
+    var d = new Date(chosen.target), wishYear = d.getFullYear() + (chosen.id === 'christmas' && d.getMonth() > 0 ? 1 : 0);
+    season = JSON.parse(JSON.stringify(chosen).replace(/\{Y\}/g, wishYear));
+    season.festival = true;
+  }
   window.VANNAI_SEASON = season;
   document.documentElement.setAttribute('data-season', season.id);
 })();

@@ -1,6 +1,7 @@
 // season-apply.js — fills the hero, festival section and marquee from window.VANNAI_SEASON (see seasons.js).
 // Loaded with `defer` BEFORE effects.js / festive.js so they see the final DOM.
 (function () {
+  var cy = document.getElementById('copyYear'); if (cy) cy.textContent = new Date().getFullYear();
   var S = window.VANNAI_SEASON; if (!S) return;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };

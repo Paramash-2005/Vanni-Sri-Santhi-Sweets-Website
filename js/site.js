@@ -314,7 +314,7 @@ function renderDrawer(){
         <div style="flex:1;">
           <div style="font-weight:700;font-size:13.5px;">${it.en}</div>
           <div style="font-size:11px;color:var(--ink-soft);">${weightLabel(line.weightG)} pack · ₹${unitPrice} each</div>
-          <div style="font-size:12px;font-weight:700;color:var(--maroon);margin-top:2px;">₹${unitPrice*line.packs}</div>
+          <div class="line-price">₹${unitPrice*line.packs}</div>
         </div>
         <div class="qty-stepper">
           <button onclick="changeCartQty(${idx},-1)" aria-label="Decrease quantity">${icon('minus',12)}</button>
@@ -325,7 +325,7 @@ function renderDrawer(){
       </div>`;
     }).join('');
     foot.innerHTML = `
-      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:14px;"><span>Subtotal</span><span>₹${cartTotal()}</span></div>
+      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:14px;align-items:baseline;"><span>Subtotal</span><span class="total-price">₹${cartTotal()}</span></div>
       <button class="btn btn-gold" style="width:100%;justify-content:center;" onclick="proceedToCheckout()">${icon('gift',15)} Proceed to Pay</button>`;
     return;
   }
@@ -333,16 +333,17 @@ function renderDrawer(){
     body.innerHTML = `
       <div style="font-weight:700;font-size:14px;margin-bottom:6px;">Please log in to continue</div>
       <div style="font-size:12px;color:var(--ink-soft);margin-bottom:14px;">Your basket is saved. Tell us who you are so we can confirm your order and reach you about delivery.</div>
+      <div class="req-note"><span class="req">*</span> Required details</div>
       <div style="display:flex;flex-direction:column;gap:10px;">
-        <span class="fld">Full name</span>
-        <input type="text" id="cartLoginName" placeholder="Full name" autocomplete="name" autocapitalize="words" enterkeyhint="next" value="${escAttr(state.customer.name)}" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
-        <span class="fld">Mobile number (for order updates)</span>
-        <input type="tel" id="cartLoginPhone" inputmode="tel" autocomplete="tel" enterkeyhint="next" placeholder="Phone number" value="${escAttr(state.customer.phone)}" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
+        <span class="fld">Full name <span class="req" aria-hidden="true">*</span></span>
+        <input type="text" id="cartLoginName" aria-required="true" placeholder="Full name" autocomplete="name" autocapitalize="words" enterkeyhint="next" value="${escAttr(state.customer.name)}" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
+        <span class="fld">Mobile number (for order updates) <span class="req" aria-hidden="true">*</span></span>
+        <input type="tel" id="cartLoginPhone" aria-required="true" inputmode="tel" autocomplete="tel" enterkeyhint="next" placeholder="Phone number" value="${escAttr(state.customer.phone)}" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
         <span class="fld">Email (optional)</span>
         <input type="email" id="cartLoginEmail" inputmode="email" autocomplete="email" autocapitalize="off" enterkeyhint="done" placeholder="Email (optional)" value="${escAttr(state.customer.email)}" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
       </div>`;
     foot.innerHTML = `
-      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:14px;"><span>Subtotal</span><span>₹${cartTotal()}</span></div>
+      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:14px;align-items:baseline;"><span>Subtotal</span><span class="total-price">₹${cartTotal()}</span></div>
       <div style="display:flex;gap:8px;">
         <button class="btn btn-outline" style="flex:1;justify-content:center;" onclick="state.checkoutStep='cart';renderDrawer();">Back</button>
         <button class="btn btn-gold" id="cartLoginBtn" style="flex:2;justify-content:center;" onclick="cartLogin()">Log in &amp; Continue</button>
@@ -351,20 +352,21 @@ function renderDrawer(){
   }
   if(state.checkoutStep==='details'){
     body.innerHTML = `
-      <div style="font-weight:700;font-size:14px;margin-bottom:12px;">Delivery Details</div>
+      <div style="font-weight:700;font-size:14px;margin-bottom:4px;">Delivery Details</div>
+      <div class="req-note"><span class="req">*</span> Required details</div>
       <div style="display:flex;flex-direction:column;gap:10px;">
-        <span class="fld">Full name</span>
-        <input type="text" id="custName" placeholder="Full name" autocomplete="name" autocapitalize="words" enterkeyhint="next" value="${escAttr(state.customer.name)}" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
-        <span class="fld">Mobile number (WhatsApp)</span>
-        <input type="tel" id="custPhone" inputmode="tel" autocomplete="tel" enterkeyhint="next" placeholder="Phone number" value="${escAttr(state.customer.phone)}" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
-        <span class="fld">State / delivery location</span>
-        <select id="custState" autocomplete="address-level1" onchange="onStateChange(this.value)" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;background:#fff;font-family:inherit;">
+        <span class="fld">Full name <span class="req" aria-hidden="true">*</span></span>
+        <input type="text" id="custName" aria-required="true" placeholder="Full name" autocomplete="name" autocapitalize="words" enterkeyhint="next" value="${escAttr(state.customer.name)}" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
+        <span class="fld">Mobile number (WhatsApp) <span class="req" aria-hidden="true">*</span></span>
+        <input type="tel" id="custPhone" aria-required="true" inputmode="tel" autocomplete="tel" enterkeyhint="next" placeholder="Phone number" value="${escAttr(state.customer.phone)}" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
+        <span class="fld">State / delivery location <span class="req" aria-hidden="true">*</span></span>
+        <select id="custState" aria-required="true" autocomplete="address-level1" onchange="onStateChange(this.value)" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;background:#fff;font-family:inherit;">
           <option value="">State</option>
           <option value="${PICKUP_OPTION}" ${state.customer.state===PICKUP_OPTION?'selected':''}>Store Pickup (no delivery charge)</option>
           ${INDIA_STATES.map(s=>`<option value="${escAttr(s)}" ${state.customer.state===s?'selected':''}>${s}</option>`).join('')}
         </select>
-        <span class="fld">Delivery address</span>
-        <textarea id="custAddress" rows="3" autocomplete="street-address" autocapitalize="words" placeholder="Delivery address / or write Store Pickup" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;font-family:inherit;">${escAttr(state.customer.address)}</textarea>
+        <span class="fld">Delivery address <span class="req" aria-hidden="true">*</span></span>
+        <textarea id="custAddress" aria-required="true" rows="3" autocomplete="street-address" autocapitalize="words" placeholder="Delivery address / or write Store Pickup" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;font-family:inherit;">${escAttr(state.customer.address)}</textarea>
       </div>
       <div style="margin-top:16px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px;font-size:11.5px;color:var(--ink-soft);">Sold by weight in 250g, 500g and 1kg packs. Perishable goods — all sales final once shipped.</div>
     `;
@@ -372,7 +374,7 @@ function renderDrawer(){
       <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span>Subtotal</span><span>₹${cartTotal()}</span></div>
       <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;"><span>Delivery / courier${state.customer.state && state.customer.state!==PICKUP_OPTION ? ' ('+state.customer.state+')' : ''}</span><span id="deliveryVal">${deliveryCharge()===null ? 'Select state' : money(deliveryCharge())}</span></div>
       <div style="font-size:11.5px;color:var(--ink-soft);margin-bottom:8px;">Courier orders usually arrive in 2–5 business days.</div>
-      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:14px;"><span>Total</span><span id="grandTotalVal">₹${cartTotal() + (deliveryCharge()||0)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:14px;align-items:baseline;"><span>Total</span><span id="grandTotalVal" class="total-price">₹${cartTotal() + (deliveryCharge()||0)}</span></div>
       <div style="display:flex;gap:8px;">
         <button class="btn btn-outline" style="flex:1;justify-content:center;" onclick="state.checkoutStep='cart';renderDrawer();">Back</button>
         <button class="btn btn-gold" id="payNowBtn" style="flex:2;justify-content:center;" onclick="goToPay()">${icon('grid',15)} Pay Securely</button>
@@ -612,10 +614,10 @@ function renderAcctDrawer(){
     body.innerHTML = `
       <div style="font-size:12.5px;color:var(--ink-soft);margin-bottom:14px;">Save your details once, and we'll fill them in automatically at checkout and show your order history here.</div>
       <div style="display:flex;flex-direction:column;gap:10px;">
-        <span class="fld">Full name</span>
-        <input type="text" id="loginName" placeholder="Full name" autocomplete="name" autocapitalize="words" enterkeyhint="next" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
-        <span class="fld">Mobile number</span>
-        <input type="tel" id="loginPhone" inputmode="tel" autocomplete="tel" enterkeyhint="next" placeholder="Phone number" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
+        <span class="fld">Full name <span class="req" aria-hidden="true">*</span></span>
+        <input type="text" id="loginName" aria-required="true" placeholder="Full name" autocomplete="name" autocapitalize="words" enterkeyhint="next" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
+        <span class="fld">Mobile number <span class="req" aria-hidden="true">*</span></span>
+        <input type="tel" id="loginPhone" aria-required="true" inputmode="tel" autocomplete="tel" enterkeyhint="next" placeholder="Phone number" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
         <span class="fld">Email (optional)</span>
         <input type="email" id="loginEmail" inputmode="email" autocomplete="email" autocapitalize="off" enterkeyhint="done" placeholder="Email (optional)" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
       </div>`;
@@ -672,8 +674,8 @@ function renderQueryDrawer(){
         <input type="text" id="queryName" placeholder="Your name" autocomplete="name" autocapitalize="words" value="${profile.name||''}" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
       <span class="fld">Mobile number (optional)</span>
         <input type="tel" id="queryPhone" inputmode="tel" autocomplete="tel" placeholder="Phone number (optional)" value="${profile.phone||''}" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;">
-      <span class="fld">Your question</span>
-        <textarea id="queryMessage" rows="5" placeholder="Type your question here..." style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;font-family:inherit;"></textarea>
+      <span class="fld">Your question <span class="req" aria-hidden="true">*</span></span>
+        <textarea id="queryMessage" aria-required="true" rows="5" placeholder="Type your question here..." style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;font-family:inherit;"></textarea>
     </div>
     <div style="margin-top:14px;font-size:11px;color:var(--ink-soft);">This opens your email app, addressed to ${SHOP_QUERY_EMAIL}.</div>
   `;

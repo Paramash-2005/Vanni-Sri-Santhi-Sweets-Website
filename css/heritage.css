@@ -7,9 +7,6 @@ html[data-season="pongal"]{--maroon:#7A3A0A;--maroon-deep:#4A2105;--maroon-soft:
 html[data-season="puthandu"]{--maroon:#0B4A55;--maroon-deep:#062E36;--maroon-soft:#11677A;}
 html[data-season="christmas"] .lights i:nth-child(3n+1){background:#e63946;}
 html[data-season="christmas"] .lights i:nth-child(3n+2){background:#3ddc84;}
-html[data-season="pongal"] .lights i{background:#ffc93c;}
-html[data-season="pongal"] .lights i:nth-child(3n+1){background:#8bc34a;}
-html[data-season="pongal"] .lights i:nth-child(3n+2){background:#ff9f1c;}
 
 /* ---------- Aged-paper ground (one small tiled texture, not fixed → no scroll cost) ---------- */
 body{
