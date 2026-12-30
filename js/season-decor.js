@@ -1,20 +1,11 @@
 // season-decor.js — small drawn scene along the bottom of the hero, chosen by the current festival (see seasons.js).
-// Christmas: trees on snow. Pongal: sugarcane, kolam, pongal pot. Tamil New Year: kolam. Deepavali: kolam + diyas.
+// Christmas has no scene. Pongal: sugarcane, kolam, pongal pot. Tamil New Year: kolam. Deepavali: kolam + diyas.
 // The mango-leaf thoranam that replaces the string lights at Pongal / Tamil New Year is in css/festive.css.
 (function () {
   var S = window.VANNAI_SEASON, hero = document.getElementById('top');
   if (!S || !S.festival || !hero) return;
   var svg = function (cls, w, h, body) { return '<svg class="' + cls + '" viewBox="0 0 ' + w + ' ' + h + '" fill="none">' + body + '</svg>'; };
   var spin = function (n, shape, cx, cy) { var o = ''; for (var i = 0; i < n; i++) o += '<g transform="rotate(' + (360 / n * i) + ' ' + cx + ' ' + cy + ')">' + shape + '</g>'; return o; };
-
-  // ---- Christmas ----
-  var tree = svg('sc-tree', 100, 120,
-    '<path d="M44 96h12v16H44z" fill="#7a4a21"/>' +
-    '<path d="M50 14 28 44h10L20 70h12L10 99h80L68 70h12L62 44h10z" fill="#2f9e5b" stroke="#1d6b3c" stroke-width="1.5" stroke-linejoin="round"/>' +
-    '<path d="M35 47c10 6 22 5 31-1M27 73c14 8 32 7 47-1" stroke="#F2D77E" stroke-width="2"/>' +
-    '<path d="m50 2 3.6 7.6 8.4 1-6.200 5.700 1.700 8.200L50 20.500l-7.500 4 1.700-8.200L38 10.600l8.400-1z" fill="#ffd54a"/>' +
-    '<g class="sc-twinkle"><circle cx="48" cy="38" r="3.200" fill="#ff5a5f"/><circle cx="58" cy="62" r="3.500" fill="#ffd54a"/><circle cx="38" cy="65" r="3.200" fill="#7fd6ff"/><circle cx="28" cy="91" r="3.500" fill="#ff5a5f"/><circle cx="52" cy="88" r="3.500" fill="#fff"/><circle cx="73" cy="91" r="3.500" fill="#7fd6ff"/></g>' +
-    '<path d="M64 98h18v15H64z" fill="#d62839"/><path d="M71 98h4v15h-4z" fill="#ffd54a"/><path d="M20 101h15v12H20z" fill="#3a7bd5"/><path d="M26 101h3v12h-3z" fill="#fff"/>');
 
   // ---- Kolam (drawn flat, then tilted so it lies on the ground) ----
   var kolam = svg('sc-kolam', 200, 80, '<g transform="translate(0 2) scale(1 .38)">' +
@@ -40,7 +31,6 @@
   var diya = svg('sc-diya', 64, 50, '<path class="sc-fire" d="M32 2c7 9 8 14 4 20-2 3-6 3-8 0-4-6-3-11 4-20z" fill="#ffb347"/><path d="M4 26h56c0 13-12 21-28 21S4 39 4 26z" fill="#c4622d" stroke="#F2D77E" stroke-width="2"/>');
 
   var scenes = {
-    christmas: tree + tree,
     pongal: cane + kolam + '<div class="sc-center">' + kolam + pot + '</div>' + kolam + cane,
     puthandu: kolam + kolam + kolam,
     deepavali: diya + kolam + diya + kolam + diya

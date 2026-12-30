@@ -92,9 +92,6 @@
 /* ---- season scene along the bottom of the hero (drawn by js/season-decor.js) ---- */
 .season-scene{position:relative;z-index:2;pointer-events:none;max-width:var(--maxw);height:122px;margin:-34px auto 0;padding:0 28px;display:flex;justify-content:space-between;align-items:flex-end;}
 .season-scene svg{display:block;flex:0 0 auto;}
-.scene-christmas{max-width:none;background:radial-gradient(ellipse 85% 30px at 50% 100%,#fff,#e6f0f5 98%,transparent 100%);}
-.sc-tree{height:114px;width:95px;}
-.sc-twinkle{animation:twinkle 1.8s ease-in-out infinite;transform-origin:50% 60%;}
 .sc-cane{height:122px;width:81px;}
 .sc-kolam{width:170px;height:68px;}
 .sc-center{position:relative;width:200px;height:118px;}
@@ -113,7 +110,6 @@ html[data-season="pongal"] .lights:before,html[data-season="puthandu"] .lights:b
 
 @media (max-width:720px){
   .season-scene{height:92px;margin-top:-10px;padding:0 12px;}
-  .sc-tree{height:82px;width:68px;}
   .sc-cane{height:92px;width:61px;}
   .scene-pongal>.sc-kolam{display:none;}
   .sc-center{width:150px;height:92px;}
@@ -124,4 +120,3 @@ html[data-season="pongal"] .lights:before,html[data-season="puthandu"] .lights:b
   .sc-diya{width:38px;height:30px;margin-bottom:6px;}
 }
 @media (prefers-reduced-motion:reduce){.season-scene *{animation:none!important;}}
-.hero:has(.scene-christmas){padding-bottom:0;} /* section padding would leave a green gap under the snow */
