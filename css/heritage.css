@@ -52,7 +52,7 @@ footer:before{
 }
 
 /* ---------- Festival band: ornamental inner border ---------- */
-.festive .wrap{position:relative;}
+.festive .wrap{position:relative;z-index:1;} /* text always above the decoration */
 
 @media (max-width:720px){
   .section-head .eyebrow:before,.section-head .eyebrow:after{width:18px;}

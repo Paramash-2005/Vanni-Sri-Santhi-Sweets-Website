@@ -13,6 +13,7 @@ const ICON_PATHS = {
   hand:'<path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-4.53a2 2 0 0 1 2.83-2.82L6 13"/>',
   clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
   gift:'<polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',
+  chat:'<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.6 9.6 0 0 1-3.8-.8L3 21l1.9-4.7A8.2 8.2 0 0 1 3 11.5a8.7 8.7 0 0 1 9-8.4 8.7 8.7 0 0 1 9 8.4z"/><path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01"/>',
   instagram:'<rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>',
   whatsapp:'<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
   grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
@@ -49,8 +50,8 @@ document.querySelectorAll('.close-x').forEach(el=>el.innerHTML = icon('x',20));
 /* ---------- DATA ---------- */
 let SWEETS = [
   {id:'halwa', en:'Tirunelveli Halwa', ta:'திருநெல்வேலி அல்வா', price:520, best:true},
-  {id:'balcova', en:'Balcova', ta:'பால்கோவா', price:480, best:true},
-  {id:'mysorepak', en:'Mysorepak', ta:'மைசூர்பாகு', price:460, best:true},
+  {id:'balcova', en:'Palkova', ta:'பால்கோவா', price:480, best:true},
+  {id:'mysorepak', en:'Mysore Pak', ta:'மைசூர்பாகு', price:460, best:true},
   {id:'jangiri', en:'Jangiri', ta:'ஜாங்கிரி', price:420},
   {id:'laddoo', en:'Laddoo', ta:'லட்டு', price:440},
   {id:'jilebi', en:'Jilebi', ta:'ஜிலேபி', price:380},
@@ -63,7 +64,7 @@ let SAVOURIES = [
   {id:'spmixture', en:'Special Mixture', ta:'ஸ்பெஷல் மிக்ஸர்', price:360},
   {id:'pakoda', en:'Pakoda', ta:'பக்கோடா', price:300},
   {id:'thattai', en:'Thattai', ta:'தட்டை', price:320},
-  {id:'sev', en:'Sev', ta:'சேவல்', price:300},
+  {id:'sev', en:'Sev', ta:'சேவ்', price:300},
   {id:'andhramuruku', en:'Andhra Muruku', ta:'ஆந்திரா முறுக்கு', price:340},
 ];
 let ALL = [...SWEETS.map(i=>({...i,cat:'sweets'})), ...SAVOURIES.map(i=>({...i,cat:'savouries'}))];
@@ -121,8 +122,8 @@ function applySharedData(data){
 }
 
 const CATS = [
-  {id:'sweets', en:'Sweets', ta:'இனிப்பு', count:SWEETS.length, key:'cat_sweets'},
-  {id:'savouries', en:'Savouries', ta:'சிற்றுண்டி', count:SAVOURIES.length, key:'cat_savouries'},
+  {id:'sweets', en:'Sweets', ta:'இனிப்பு', count:()=>SWEETS.length, key:'cat_sweets'},
+  {id:'savouries', en:'Savouries', ta:'சிற்றுண்டி', count:()=>SAVOURIES.length, key:'cat_savouries'},
   {id:'bulk', en:'Bulk & Festival', ta:'மொத்த ஆர்டர்', count:null, key:'cat_bulk'},
   {id:'gifting', en:'Gift Boxes', ta:'பரிசுப் பெட்டி', count:null, key:'cat_gift'},
 ];
@@ -243,7 +244,7 @@ function renderCategories(){
       <div class="label">
         <div class="en">${c.en}</div>
         <div class="ta ta">${c.ta}</div>
-        ${c.count?`<div class="count">${c.count} items</div>`:''}
+        ${c.count?`<div class="count">${c.count()} items</div>`:''}
       </div>
     </div>`).join('');
 }
@@ -276,9 +277,9 @@ function renderProducts(){
         </div>
         <div class="prod-actions">
           <div class="qty-stepper">
-            <button onclick="changeQty('${it.id}',-1)">${icon('minus',12)}</button>
+            <button onclick="changeQty('${it.id}',-1)" aria-label="Decrease quantity of ${escAttr(it.en.trim())}">${icon('minus',12)}</button>
             <div class="val" data-role="qty">${state.qty[it.id]||1}</div>
-            <button onclick="changeQty('${it.id}',1)">${icon('plus',12)}</button>
+            <button onclick="changeQty('${it.id}',1)" aria-label="Increase quantity of ${escAttr(it.en.trim())}">${icon('plus',12)}</button>
           </div>
           <button class="btn-add" data-role="add" ${it.soldOut?'disabled style="opacity:.5;cursor:not-allowed;"':''} onclick="addToCart('${it.id}')">${it.soldOut?'Sold Out':'Add to Cart'}</button>
         </div>
@@ -370,6 +371,7 @@ function renderDrawer(){
     foot.innerHTML = `
       <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span>Subtotal</span><span>₹${cartTotal()}</span></div>
       <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;"><span>Delivery / courier${state.customer.state && state.customer.state!==PICKUP_OPTION ? ' ('+state.customer.state+')' : ''}</span><span id="deliveryVal">${deliveryCharge()===null ? 'Select state' : money(deliveryCharge())}</span></div>
+      <div style="font-size:11.5px;color:var(--ink-soft);margin-bottom:8px;">Courier orders usually arrive in 2–5 business days.</div>
       <div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:14px;"><span>Total</span><span id="grandTotalVal">₹${cartTotal() + (deliveryCharge()||0)}</span></div>
       <div style="display:flex;gap:8px;">
         <button class="btn btn-outline" style="flex:1;justify-content:center;" onclick="state.checkoutStep='cart';renderDrawer();">Back</button>
@@ -437,12 +439,14 @@ function buildWhatsappLink(text){
 }
 function renderShopLinks(){
   const social = document.getElementById('footSocial');
-  if(social) social.innerHTML = `<a href="${SHOP_INSTAGRAM}" target="_blank" rel="noopener">${icon('instagram',14)}</a><a href="${buildWhatsappLink('Hi '+SHOP_NAME_FOR_UPI+'! I had a question about your sweets.')}" target="_blank" rel="noopener">${icon('whatsapp',14)}</a>`;
+  if(social) social.innerHTML = `<a href="${SHOP_INSTAGRAM}" aria-label="Instagram" title="Instagram" target="_blank" rel="noopener">${icon('instagram',14)}</a><a href="${buildWhatsappLink('Hi '+SHOP_NAME_FOR_UPI+'! I had a question about your sweets.')}" aria-label="WhatsApp" title="WhatsApp" target="_blank" rel="noopener">${icon('whatsapp',14)}</a>`;
   const enquire = document.getElementById('enquireBtn');
   if(enquire) enquire.href = buildWhatsappLink(`Hi ${SHOP_NAME_FOR_UPI}! I'd like to enquire about a bulk/wedding order.\nOccasion: \nApprox. quantity: `);
   document.querySelectorAll('[data-wa]').forEach(a=>{ a.href = buildWhatsappLink(a.dataset.wa); });
 }
 function escAttr(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+// Digits with optional +, spaces, dashes or brackets; 10 digits (or up to 13 with a country code). Letters are rejected.
+function validPhone(p){ return /^[+\d\s()-]+$/.test(p) && /^\d{10,13}$/.test(p.replace(/\D/g,'')); }
 function proceedToCheckout(){
   const profile = loadCustomerProfile();
   if(profile && profile.name && profile.phone){
@@ -457,7 +461,7 @@ function cartLogin(){
   const name = document.getElementById('cartLoginName').value.trim();
   const phone = document.getElementById('cartLoginPhone').value.trim();
   const email = document.getElementById('cartLoginEmail').value.trim();
-  if(!name || phone.replace(/\D/g,'').length < 10){ showToast('Please enter your name and a valid phone number'); return; }
+  if(!name || !validPhone(phone)){ showToast('Please enter your name and a valid phone number'); return; }
   if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ showToast('Please enter a valid email'); return; }
   saveCustomerProfile({name, phone, email});
   state.customer.name = name; state.customer.phone = phone; state.customer.email = email;
@@ -471,6 +475,7 @@ function goToPay(){
   const address = document.getElementById('custAddress').value.trim();
   const st = document.getElementById('custState').value;
   if(!name || !phone || !address){ showToast('Please fill in your name, phone and address'); return; }
+  if(!validPhone(phone)){ showToast('Please enter a valid 10-digit mobile number'); return; }
   if(!st){ showToast('Please choose your state'); return; }
   state.customer = {name, phone, email: state.customer.email||'', address, state: st};
   const existingProfile = loadCustomerProfile();
@@ -639,7 +644,7 @@ function loginCustomer(){
   const name = document.getElementById('loginName').value.trim();
   const phone = document.getElementById('loginPhone').value.trim();
   const email = document.getElementById('loginEmail').value.trim();
-  if(!name || !phone){ showToast('Please enter your name and phone number'); return; }
+  if(!name || !validPhone(phone)){ showToast('Please enter your name and a valid phone number'); return; }
   saveCustomerProfile({name, phone, email});
   state.customer.name = name; state.customer.phone = phone; state.customer.email = email;
   showToast('Welcome, ' + name + '!');
@@ -679,6 +684,7 @@ function sendQuery(){
   const phone = document.getElementById('queryPhone').value.trim();
   const message = document.getElementById('queryMessage').value.trim();
   if(!message){ showToast('Please type your question'); return; }
+  if(phone && !validPhone(phone)){ showToast('Please enter a valid 10-digit mobile number'); return; }
   const subject = 'Query from ' + (name || 'a customer') + ' - Vannai Sri Santhi Sweets';
   const body = [message, '', 'Name: ' + (name||'-'), 'Phone: ' + (phone||'-')].join('\n');
   window.location.href = `mailto:${SHOP_QUERY_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;

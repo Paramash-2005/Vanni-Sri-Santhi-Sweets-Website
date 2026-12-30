@@ -38,7 +38,7 @@ const DEFAULT_PRICES = {
 };
 
 const DEFAULT_NAMES = {
-  halwa: 'Tirunelveli Halwa', balcova: 'Balcova', mysorepak: 'Mysorepak', jangiri: 'Jangiri', laddoo: 'Laddoo',
+  halwa: 'Tirunelveli Halwa', balcova: 'Palkova', mysorepak: 'Mysore Pak', jangiri: 'Jangiri', laddoo: 'Laddoo',
   jilebi: 'Jilebi', milksweet: 'Milk Sweet', badhusha: 'Badhusha', mixture: 'Mixture', muruku: 'Muruku',
   spmixture: 'Special Mixture', pakoda: 'Pakoda', thattai: 'Thattai', sev: 'Sev', andhramuruku: 'Andhra Muruku'
 };

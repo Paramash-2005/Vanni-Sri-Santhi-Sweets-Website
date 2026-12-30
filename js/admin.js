@@ -2,8 +2,8 @@ const STORAGE_KEY = 'vss_shop_data';
 
 const DEFAULT_SWEETS = [
   {id:'halwa', en:'Tirunelveli Halwa', ta:'திருநெல்வேலி அல்வா', price:520, best:true},
-  {id:'balcova', en:'Balcova', ta:'பால்கோவா', price:480, best:true},
-  {id:'mysorepak', en:'Mysorepak', ta:'மைசூர்பாகு', price:460, best:true},
+  {id:'balcova', en:'Palkova', ta:'பால்கோவா', price:480, best:true},
+  {id:'mysorepak', en:'Mysore Pak', ta:'மைசூர்பாகு', price:460, best:true},
   {id:'jangiri', en:'Jangiri', ta:'ஜாங்கிரி', price:420, best:false},
   {id:'laddoo', en:'Laddoo', ta:'லட்டு', price:440, best:false},
   {id:'jilebi', en:'Jilebi', ta:'ஜிலேபி', price:380, best:false},
@@ -16,7 +16,7 @@ const DEFAULT_SAVOURIES = [
   {id:'spmixture', en:'Special Mixture', ta:'ஸ்பெஷல் மிக்ஸர்', price:360, best:false},
   {id:'pakoda', en:'Pakoda', ta:'பக்கோடா', price:300, best:false},
   {id:'thattai', en:'Thattai', ta:'தட்டை', price:320, best:false},
-  {id:'sev', en:'Sev', ta:'சேவல்', price:300, best:false},
+  {id:'sev', en:'Sev', ta:'சேவ்', price:300, best:false},
   {id:'andhramuruku', en:'Andhra Muruku', ta:'ஆந்திரா முறுக்கு', price:340, best:false},
 ];
 const PHOTO_SLOTS = [
