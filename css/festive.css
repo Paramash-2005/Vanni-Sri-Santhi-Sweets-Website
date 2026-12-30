@@ -94,11 +94,7 @@
 .season-scene svg{display:block;flex:0 0 auto;}
 .scene-christmas{max-width:none;background:radial-gradient(ellipse 85% 30px at 50% 100%,#fff,#e6f0f5 98%,transparent 100%);}
 .sc-tree{height:114px;width:95px;}
-.sc-fly{position:absolute;left:0;bottom:18px;animation:scFly 24s linear infinite;}
-.sc-santa{width:270px;height:92px;animation:scBob 2.4s ease-in-out infinite;}
 .sc-twinkle{animation:twinkle 1.8s ease-in-out infinite;transform-origin:50% 60%;}
-@keyframes scFly{from{transform:translateX(-290px);}to{transform:translateX(100vw);}}
-@keyframes scBob{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-9px) rotate(1deg);}}
 .sc-cane{height:122px;width:81px;}
 .sc-kolam{width:170px;height:68px;}
 .sc-center{position:relative;width:200px;height:118px;}
@@ -118,7 +114,6 @@ html[data-season="pongal"] .lights:before,html[data-season="puthandu"] .lights:b
 @media (max-width:720px){
   .season-scene{height:92px;margin-top:-10px;padding:0 12px;}
   .sc-tree{height:82px;width:68px;}
-  .sc-santa{width:190px;height:65px;}
   .sc-cane{height:92px;width:61px;}
   .scene-pongal>.sc-kolam{display:none;}
   .sc-center{width:150px;height:92px;}
@@ -128,5 +123,5 @@ html[data-season="pongal"] .lights:before,html[data-season="puthandu"] .lights:b
   .scene-puthandu .sc-kolam,.scene-deepavali .sc-kolam{width:100px;height:40px;}
   .sc-diya{width:38px;height:30px;margin-bottom:6px;}
 }
-@media (prefers-reduced-motion:reduce){.season-scene *{animation:none!important;}.sc-fly{left:50%;margin-left:-135px;}}
+@media (prefers-reduced-motion:reduce){.season-scene *{animation:none!important;}}
 .hero:has(.scene-christmas){padding-bottom:0;} /* section padding would leave a green gap under the snow */
